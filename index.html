@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌋 지구의 오븐 : 다이내믹 변성암 베이커리</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap');
+:root{
+  --bg:#fdf6ed;--brown-dark:#5c3317;--brown-mid:#8b5e3c;--brown-light:#c49a6c;
+  --orange:#e07b39;--orange-light:#f4a261;--orange-pale:#fde8d4;--cream:#fff8f0;
+  --green:#5a9e6f;--red:#d64045;--blue:#4a7fb5;--purple:#7b5ea7;
+  --shadow:0 4px 16px rgba(92,51,23,.13);--radius:18px;
+  --font-main:'Jua',sans-serif;--font-body:'Nanum Gothic',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);font-family:var(--font-body);min-height:100vh;
+  background-image:radial-gradient(circle at 20% 20%,#fde8d4 0%,transparent 50%),
+    radial-gradient(circle at 80% 80%,#f4dfc8 0%,transparent 50%);}
+
+/* HEADER */
+.app-header{background:linear-gradient(135deg,var(--brown-dark) 0%,var(--brown-mid) 100%);
+  color:#fff;text-align:center;padding:14px 20px 0;
+  box-shadow:0 4px 20px rgba(92,51,23,.3);position:relative;overflow:hidden;}
+.header-top{display:flex;align-items:center;justify-content:center;gap:10px;position:relative;padding:0 36px;}
+.app-title{font-family:var(--font-main);font-size:clamp(1rem,3.5vw,1.7rem);
+  letter-spacing:1px;text-shadow:2px 2px 0 rgba(0,0,0,.3);}
+.app-subtitle{font-size:.73rem;opacity:.8;margin:2px 0 6px;}
+.info-btn{position:absolute;right:0;top:50%;transform:translateY(-50%);
+  width:28px;height:28px;border-radius:50%;
+  background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.4);
+  color:#fff;font-family:var(--font-main);font-size:.85rem;cursor:pointer;
+  transition:all .2s;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.info-btn:hover{background:rgba(255,255,255,.35);}
+.credit-bar{font-size:.62rem;opacity:.55;padding-bottom:8px;}
+.tab-bar{display:flex;background:var(--brown-dark);gap:2px;padding:0 4px;}
+.tab-btn{flex:1;padding:8px 2px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.65);
+  border:none;border-radius:8px 8px 0 0;font-family:var(--font-main);
+  font-size:clamp(.54rem,1.6vw,.78rem);cursor:pointer;transition:all .2s;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tab-btn:hover{background:rgba(255,255,255,.15);color:#fff;}
+.tab-btn.active{background:var(--bg);color:var(--brown-dark);font-weight:800;
+  box-shadow:0 -3px 10px rgba(0,0,0,.1);}
+
+/* PANELS */
+.panel{display:none;padding:14px;max-width:880px;margin:0 auto;animation:fadeIn .3s ease;}
+.panel.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* COMMON */
+.card{background:var(--cream);border-radius:var(--radius);padding:14px;
+  box-shadow:var(--shadow);border:2px solid rgba(196,154,108,.25);}
+.sec-title{font-family:var(--font-main);color:var(--brown-dark);font-size:1rem;
+  margin-bottom:8px;display:flex;align-items:center;gap:5px;}
+
+/* ===== TAB 1: LAB ===== */
+.lab-layout{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:580px){.lab-layout{grid-template-columns:1fr;}}
+.mat-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.mat-btn{padding:7px 13px;border:2.5px solid var(--brown-light);background:var(--cream);
+  border-radius:30px;font-family:var(--font-main);font-size:.85rem;
+  color:var(--brown-dark);cursor:pointer;transition:all .2s;}
+.mat-btn:hover{background:var(--orange-pale);border-color:var(--orange);}
+.mat-btn.sel{background:var(--orange);color:#fff;border-color:var(--orange);
+  box-shadow:0 3px 10px rgba(224,123,57,.4);}
+.mat-btn.hidden{display:none;}
+
+/* Rock SVG icons */
+.rock-svg{width:48px;height:48px;display:block;margin:0 auto;}
+
+.oven-box{background:linear-gradient(145deg,#3d1f0a,#5c3317);border-radius:18px;
+  padding:14px;text-align:center;position:relative;min-height:140px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:inset 0 3px 12px rgba(0,0,0,.4),0 6px 20px rgba(92,51,23,.4);overflow:hidden;}
+.oven-box::before{content:'';position:absolute;inset:5px;
+  border:2px dashed rgba(255,150,50,.2);border-radius:13px;pointer-events:none;}
+.oven-door-lbl{font-family:var(--font-main);color:rgba(255,200,100,.6);font-size:.7rem;letter-spacing:2px;margin-bottom:5px;}
+.oven-icon{width:52px;height:52px;filter:drop-shadow(0 0 12px rgba(255,150,50,.6));transition:all .4s;margin:0 auto;}
+.oven-lbl{color:rgba(255,220,150,.9);font-family:var(--font-main);font-size:.88rem;margin-top:4px;}
+.stage-dots{display:none;gap:5px;margin-top:7px;align-items:center;}
+.s-dot{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.18);
+  border:2px solid rgba(255,255,255,.28);transition:all .3s;position:relative;}
+.s-dot.active{background:var(--orange-light);border-color:#fff;box-shadow:0 0 8px rgba(255,150,50,.8);}
+.s-dot.done{background:#ffd580;border-color:#fff;}
+.s-dot-lbl{color:rgba(255,220,150,.65);font-size:.55rem;font-family:var(--font-main);
+  position:absolute;top:14px;left:50%;transform:translateX(-50%);white-space:nowrap;}
+
+.gauge-wrap{margin:10px 0;}
+.gauge-lbl-row{display:flex;justify-content:space-between;font-size:.76rem;color:var(--brown-mid);margin-bottom:3px;}
+.gauge-track{height:15px;background:#e8d5bf;border-radius:30px;overflow:visible;
+  border:2px solid var(--brown-light);position:relative;}
+.gauge-fill{height:100%;width:0%;border-radius:30px;transition:width .4s ease;position:relative;overflow:hidden;}
+/* Dual-color gauge: heat = orange, press = brown */
+.gauge-fill.heat-only{background:linear-gradient(90deg,#e07b39,#f4a261);}
+.gauge-fill.press-only{background:linear-gradient(90deg,#5c3317,#8b5e3c);}
+.gauge-fill.both{background:linear-gradient(90deg,var(--orange) 0%,#f4a261 50%,#ffcc66 100%);}
+.gauge-fill::after{content:'';position:absolute;top:0;left:-40px;right:-40px;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);
+  animation:shimmer 1.5s infinite;}
+@keyframes shimmer{from{transform:translateX(-60px)}to{transform:translateX(60px)}}
+.mid-mark{position:absolute;left:50%;top:-4px;bottom:-4px;width:3px;
+  background:rgba(255,100,0,.55);border-radius:2px;z-index:2;display:none;}
+.mid-mark-lbl{position:absolute;left:50%;transform:translateX(-50%);
+  font-size:.56rem;color:var(--orange);top:-17px;white-space:nowrap;font-weight:700;display:none;}
+
+/* Gauge status hint */
+.gauge-hint{font-size:.7rem;text-align:center;margin-top:4px;min-height:1.2em;
+  font-family:var(--font-main);transition:color .3s;}
+
+.action-row{display:flex;gap:7px;flex-wrap:wrap;}
+.heat-btn,.press-btn{flex:1;min-width:88px;border:none;border-radius:12px;
+  font-family:var(--font-main);font-size:.92rem;cursor:pointer;padding:10px;transition:all .2s;}
+.heat-btn{background:linear-gradient(135deg,#e05c00,#f4a261);color:#fff;}
+.press-btn{background:linear-gradient(135deg,#5c3317,#8b5e3c);color:#fff;}
+.heat-btn:hover,.press-btn:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.2);}
+.heat-btn:active,.press-btn:active{transform:translateY(0);}
+.heat-btn:disabled,.press-btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none;}
+
+.next-stage-btn{width:100%;margin-top:9px;padding:11px;
+  background:linear-gradient(135deg,#5a9e6f,#3d7a52);color:#fff;
+  border:none;border-radius:13px;font-family:var(--font-main);font-size:.88rem;
+  cursor:pointer;transition:all .2s;display:none;
+  box-shadow:0 4px 14px rgba(90,158,111,.4);animation:popIn .4s ease;}
+.next-stage-btn.show{display:block;}
+.next-stage-btn:hover{transform:translateY(-2px);}
+.result-banner{display:none;background:linear-gradient(135deg,var(--green),#3d7a52);
+  color:#fff;border-radius:var(--radius);padding:12px 16px;text-align:center;
+  margin-top:10px;animation:popIn .4s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 6px 20px rgba(90,158,111,.4);}
+.result-banner.show{display:block;}
+.result-banner .rn{font-family:var(--font-main);font-size:1.25rem;}
+.result-banner .rs{font-size:.78rem;opacity:.9;margin-top:2px;}
+@keyframes popIn{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.reset-btn{width:100%;margin-top:7px;padding:8px;background:transparent;
+  border:2px solid var(--brown-light);border-radius:11px;font-family:var(--font-main);
+  color:var(--brown-mid);cursor:pointer;transition:all .2s;display:none;}
+.reset-btn.show{display:block;}
+.reset-btn:hover{background:var(--orange-pale);border-color:var(--orange);color:var(--brown-dark);}
+
+/* MICROSCOPE — only shown for 편암/편마암 */
+.scope-wrap{transition:opacity .4s;}
+.scope-wrap.hidden-scope{opacity:.15;pointer-events:none;}
+.scope-panel{background:#1a0e05;border-radius:var(--radius);padding:11px;border:3px solid var(--brown-mid);}
+.scope-title{color:rgba(255,200,100,.8);font-family:var(--font-main);font-size:.75rem;text-align:center;margin-bottom:7px;letter-spacing:1px;}
+.micro-canvas{width:100%;height:185px;position:relative;border-radius:9px;
+  background:#0d0705;overflow:hidden;border:2px solid rgba(196,154,108,.3);}
+.mineral-grain{position:absolute;border-radius:50%;
+  transition:all .6s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:inset -2px -2px 4px rgba(0,0,0,.3),inset 2px 2px 4px rgba(255,255,255,.2);}
+.fol-line{position:absolute;height:2px;left:0;right:0;background:rgba(255,200,100,.0);transition:background .5s;}
+.fol-line.vis{background:rgba(255,200,100,.38);}
+.p-arrow{position:absolute;left:50%;transform:translateX(-50%);font-size:1.2rem;
+  opacity:0;transition:opacity .3s;pointer-events:none;font-family:var(--font-main);
+  color:#ff9900;text-shadow:0 0 8px #ff6600;}
+.p-arrow.top{top:2px;}.p-arrow.bottom{bottom:2px;}
+.p-arrow.vis{opacity:1;}
+.fol-badge{display:inline-block;padding:3px 8px;border-radius:20px;font-family:var(--font-main);font-size:.68rem;margin-top:4px;}
+.fol-badge.yes{background:rgba(255,200,100,.18);color:#ffd580;border:1px solid rgba(255,200,100,.28);}
+.fol-badge.no{background:rgba(150,150,150,.18);color:#999;border:1px solid rgba(150,150,150,.28);}
+.micro-legend{color:rgba(255,200,100,.55);font-size:.65rem;text-align:center;margin-top:5px;}
+.scope-na-msg{background:#1a0e05;border-radius:var(--radius);padding:11px;
+  border:3px solid var(--brown-mid);text-align:center;color:rgba(255,200,100,.45);
+  font-size:.78rem;font-family:var(--font-main);min-height:100px;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;}
+
+/* ===== TAB 2: BATTLE ===== */
+.battle-header-box{background:linear-gradient(135deg,#1a0a2e,#2d1b4e);border-radius:var(--radius);
+  padding:12px 16px;margin-bottom:12px;color:#fff;box-shadow:0 4px 20px rgba(26,10,46,.4);}
+.btl-title{font-family:var(--font-main);font-size:1.1rem;color:#c4b5e8;margin-bottom:3px;}
+.btl-desc{font-size:.76rem;color:rgba(196,181,232,.65);line-height:1.4;}
+
+.scoreboard{display:grid;grid-template-columns:1fr 38px 1fr;gap:7px;align-items:center;margin-bottom:12px;}
+.p-board{background:var(--cream);border-radius:13px;padding:10px;text-align:center;box-shadow:var(--shadow);}
+.r-board{background:linear-gradient(135deg,#1a0a2e,#2d1b4e);border-radius:13px;padding:10px;text-align:center;border:2px solid #4a3070;}
+.b-label{font-family:var(--font-main);font-size:.72rem;color:var(--brown-mid);margin-bottom:3px;}
+.r-board .b-label{color:rgba(196,181,232,.65);}
+.p-score{font-family:var(--font-main);font-size:1.4rem;color:var(--brown-dark);}
+.vs-badge{font-family:var(--font-main);font-size:1.1rem;color:var(--orange);
+  background:var(--orange-pale);border-radius:50%;width:34px;height:34px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 8px rgba(224,123,57,.3);}
+.robot-row{display:flex;align-items:center;gap:6px;justify-content:center;}
+.robot-face{font-size:1.9rem;transition:all .3s;}
+.robot-face.hit{animation:robotHit .5s ease;}
+@keyframes robotHit{0%{transform:translateX(0)}25%{transform:translateX(-7px) scale(.95)}75%{transform:translateX(7px) scale(.95)}100%{transform:translateX(0)}}
+.robot-face.dead{filter:grayscale(1);opacity:.5;}
+.batt-bar{flex:1;}
+.batt-track{height:9px;background:#2d1b4e;border-radius:30px;overflow:hidden;margin-top:3px;border:1px solid #4a3070;}
+.batt-fill{height:100%;border-radius:30px;background:linear-gradient(90deg,#e05c5c,#ff7070);transition:width .8s ease;}
+.batt-lbl{font-size:.6rem;color:rgba(196,181,232,.55);}
+
+.order-box{background:linear-gradient(135deg,#fff3e0,#ffe0b2);border-radius:13px;
+  padding:12px 16px;margin-bottom:12px;border:2.5px solid var(--orange-light);text-align:center;}
+.order-lbl{font-size:.7rem;color:var(--orange);font-family:var(--font-main);margin-bottom:3px;}
+.order-rock{font-family:var(--font-main);font-size:1.2rem;color:var(--brown-dark);line-height:1.4;}
+.timer-row{display:flex;align-items:center;gap:6px;margin-top:6px;}
+.timer-track{flex:1;height:7px;background:#e8d5bf;border-radius:30px;overflow:hidden;}
+.timer-fill{height:100%;border-radius:30px;background:linear-gradient(90deg,var(--green),#7ecc70);transition:width .1s linear;}
+.timer-lbl{font-family:var(--font-main);font-size:.78rem;color:var(--brown-mid);}
+
+/* Slot groups with labels */
+.bslots-area{background:linear-gradient(135deg,#1e1020,#2a1540);border-radius:var(--radius);padding:12px;margin-bottom:10px;}
+.bslot-groups{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start;}
+.slot-group{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.slot-group-lbl{color:rgba(196,181,232,.6);font-family:var(--font-main);font-size:.65rem;letter-spacing:.5px;text-align:center;}
+.slot-group-row{display:flex;gap:6px;}
+.b-slot{width:66px;height:66px;border:2px dashed rgba(196,181,232,.25);border-radius:11px;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  background:rgba(0,0,0,.18);font-size:.58rem;color:rgba(196,181,232,.3);
+  font-family:var(--font-main);cursor:pointer;transition:all .2s;position:relative;}
+.b-slot.fil{border-color:#8b6fc0;background:rgba(139,111,192,.18);}
+.b-slot.drag-over{border-color:#fff;background:rgba(139,111,192,.35);transform:scale(1.05);}
+.b-slot .bse{font-size:1.3rem;line-height:1;}
+.b-slot .bsn{font-size:.54rem;color:rgba(196,181,232,.75);margin-top:2px;text-align:center;line-height:1.2;}
+.b-slot .bsrm{position:absolute;top:-5px;right:-5px;width:15px;height:15px;
+  background:var(--red);color:#fff;border-radius:50%;display:none;
+  align-items:center;justify-content:center;font-size:.52rem;cursor:pointer;}
+.b-slot.fil .bsrm{display:flex;}
+
+.battle-act-row{display:flex;gap:7px;margin-top:10px;}
+.combine-btn-b{flex:1;padding:10px;background:linear-gradient(135deg,#7b5ea7,#5e3d8a);color:#fff;
+  border:none;border-radius:13px;font-family:var(--font-main);font-size:.95rem;
+  cursor:pointer;transition:all .2s;box-shadow:0 4px 14px rgba(123,94,167,.4);}
+.combine-btn-b:hover{transform:translateY(-2px);}
+.stop-btn-b{padding:10px 13px;background:rgba(200,50,50,.25);border:2px solid rgba(220,80,80,.4);
+  border-radius:13px;font-family:var(--font-main);font-size:.8rem;
+  color:rgba(255,180,180,.8);cursor:pointer;transition:all .2s;}
+.stop-btn-b:hover{background:rgba(200,50,50,.4);color:#fff;}
+.clear-btn-b{padding:10px 13px;background:transparent;border:2px solid rgba(196,181,232,.28);border-radius:13px;
+  font-family:var(--font-main);font-size:.8rem;color:rgba(196,181,232,.55);cursor:pointer;transition:all .2s;}
+.clear-btn-b:hover{border-color:#8b6fc0;color:#c4b5e8;}
+.brp{display:none;border-radius:13px;padding:10px 14px;text-align:center;font-family:var(--font-main);animation:popIn .3s ease;margin-top:7px;}
+.brp.win{background:linear-gradient(135deg,#3d7a52,#5a9e6f);color:#fff;display:block;}
+.brp.lose{background:linear-gradient(135deg,#7a3d3d,#a05050);color:#fff;display:block;}
+.brp.info{background:linear-gradient(135deg,#3d5a7a,#507aa0);color:#fff;display:block;}
+.brp-t{font-size:1rem;}.brp-s{font-size:.73rem;opacity:.9;margin-top:2px;}
+
+/* Card deck */
+.b-deck{background:var(--cream);border-radius:var(--radius);padding:13px;box-shadow:var(--shadow);}
+.deck-cat{font-size:.68rem;color:var(--brown-light);font-weight:700;letter-spacing:1px;margin-bottom:4px;text-transform:uppercase;}
+.card-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px;}
+.g-card{width:63px;min-height:72px;border-radius:11px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;cursor:grab;transition:all .18s;
+  border:2.5px solid transparent;padding:4px;text-align:center;user-select:none;}
+.g-card:hover{transform:translateY(-4px) scale(1.05);}
+.g-card.dragging{opacity:.5;transform:scale(.95);cursor:grabbing;}
+.g-card .ge{font-size:1.35rem;line-height:1;}
+.g-card .gn{font-size:.57rem;font-family:var(--font-main);color:var(--brown-dark);margin-top:2px;line-height:1.2;}
+.card-rock{background:linear-gradient(145deg,#e8ddd0,#d4c4b0);border-color:var(--brown-light);}
+.card-action{background:linear-gradient(145deg,#fde8d0,#f4c090);border-color:var(--orange);}
+.card-feature{background:linear-gradient(145deg,#d0e8d8,#b0d4b8);border-color:var(--green);}
+.card-schist{background:linear-gradient(145deg,#e8d0e8,#c8a8c8);border-color:var(--purple);}
+
+.battle-screen{background:var(--cream);border-radius:var(--radius);padding:22px;
+  text-align:center;box-shadow:var(--shadow);}
+.btl-screen-title{font-family:var(--font-main);font-size:1.4rem;color:var(--brown-dark);margin-bottom:7px;}
+.btl-screen-sub{font-size:.83rem;color:var(--brown-mid);margin-bottom:16px;line-height:1.5;}
+.start-btl-btn{padding:13px 32px;background:linear-gradient(135deg,#7b5ea7,#5e3d8a);color:#fff;
+  border:none;border-radius:15px;font-family:var(--font-main);font-size:1.05rem;
+  cursor:pointer;transition:all .2s;box-shadow:0 6px 20px rgba(123,94,167,.4);}
+.start-btl-btn:hover{transform:translateY(-3px);}
+
+/* ===== TAB 3: GUIDE ===== */
+.concept-bar{background:linear-gradient(135deg,var(--brown-dark),var(--brown-mid));
+  color:#fff;border-radius:var(--radius);padding:11px 14px;margin-bottom:12px;
+  font-size:.8rem;line-height:1.6;box-shadow:var(--shadow);}
+.concept-bar strong{color:#ffd580;}
+.rock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:9px;}
+.rock-card{background:var(--cream);border-radius:15px;padding:11px 7px;text-align:center;
+  box-shadow:var(--shadow);border:2px solid rgba(196,154,108,.2);cursor:pointer;transition:all .2s;position:relative;}
+.rock-card:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(92,51,23,.18);}
+.rock-card.locked{filter:grayscale(1) brightness(.7);cursor:default;}
+.rock-card.locked:hover{transform:none;}
+.rc-e{width:52px;height:52px;margin:0 auto;}
+.rc-n{font-family:var(--font-main);font-size:.82rem;color:var(--brown-dark);margin-top:5px;}
+.rc-s{font-size:.6rem;margin-top:2px;color:var(--green);font-weight:700;}
+.rock-card.locked .rc-s{color:#aaa;}
+.lock-ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;background:rgba(0,0,0,.08);border-radius:13px;}
+
+/* ===== TAB 4: QUIZ ===== */
+.quiz-wrap{max-width:620px;margin:0 auto;}
+.mole-npc{display:flex;align-items:center;gap:11px;
+  background:linear-gradient(135deg,var(--brown-dark),var(--brown-mid));
+  border-radius:var(--radius);padding:13px;margin-bottom:14px;color:#fff;box-shadow:var(--shadow);}
+.mole-face{font-size:2.6rem;flex-shrink:0;filter:drop-shadow(0 0 8px rgba(255,150,50,.5));}
+.mole-name{font-family:var(--font-main);font-size:.9rem;color:#ffd580;margin-bottom:2px;}
+.mole-speech{font-size:.8rem;line-height:1.5;}
+.quiz-prog-bar{height:7px;background:#e8d5bf;border-radius:30px;margin-bottom:14px;overflow:hidden;border:1px solid var(--brown-light);}
+.quiz-prog-fill{height:100%;background:linear-gradient(90deg,var(--orange),#ffd580);border-radius:30px;transition:width .4s ease;}
+.quiz-counter{font-size:.75rem;color:var(--brown-mid);text-align:right;margin-bottom:5px;}
+.quiz-q-card{background:var(--cream);border-radius:var(--radius);padding:18px;
+  box-shadow:var(--shadow);border:2px solid rgba(196,154,108,.2);margin-bottom:10px;}
+.quiz-q-num{font-size:.7rem;color:var(--orange);font-family:var(--font-main);margin-bottom:4px;}
+.quiz-q-text{font-family:var(--font-main);font-size:.98rem;color:var(--brown-dark);line-height:1.5;margin-bottom:12px;}
+.quiz-hint{font-size:.74rem;color:var(--brown-light);background:var(--orange-pale);border-radius:9px;padding:6px 11px;margin-bottom:11px;}
+.quiz-opts{display:flex;flex-direction:column;gap:6px;}
+.quiz-opt{padding:10px 13px;border:2.5px solid rgba(196,154,108,.3);border-radius:13px;
+  background:#fff;font-family:var(--font-body);font-size:.86rem;color:var(--brown-dark);
+  cursor:pointer;transition:all .18s;text-align:left;display:flex;align-items:center;gap:8px;}
+.quiz-opt:hover:not(:disabled){border-color:var(--orange);background:var(--orange-pale);transform:translateX(4px);}
+.quiz-opt.correct{background:#d4edda;border-color:var(--green);color:#1a5c35;}
+.quiz-opt.wrong{background:#fde8e8;border-color:var(--red);color:#7a1c1c;}
+.quiz-opt:disabled{cursor:default;}
+.opt-mk{width:22px;height:22px;border-radius:50%;background:rgba(196,154,108,.13);
+  display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;
+  flex-shrink:0;color:var(--brown-mid);transition:all .2s;}
+.quiz-opt.correct .opt-mk{background:var(--green);color:#fff;}
+.quiz-opt.wrong .opt-mk{background:var(--red);color:#fff;}
+.quiz-fb{display:none;border-radius:13px;padding:11px 14px;margin-top:9px;font-size:.83rem;line-height:1.5;animation:popIn .3s ease;}
+.quiz-fb.show-fb{display:block;}
+.quiz-fb.cfb{background:#d4edda;border:2px solid var(--green);color:#1a5c35;}
+.quiz-fb.wfb{background:#fde8e8;border:2px solid var(--red);color:#7a1c1c;}
+.quiz-fb strong{font-family:var(--font-main);}
+.quiz-next-btn{width:100%;margin-top:9px;padding:11px;
+  background:linear-gradient(135deg,var(--orange),var(--orange-light));color:#fff;
+  border:none;border-radius:13px;font-family:var(--font-main);font-size:.92rem;
+  cursor:pointer;transition:all .2s;display:none;box-shadow:0 4px 12px rgba(224,123,57,.3);}
+.quiz-next-btn.show{display:block;}
+.quiz-next-btn:hover{transform:translateY(-2px);}
+.quiz-result{display:none;text-align:center;padding:24px 14px;animation:fadeIn .4s ease;}
+.quiz-result.show{display:block;}
+.qr-emoji{font-size:3.2rem;margin-bottom:7px;}
+.qr-title{font-family:var(--font-main);font-size:1.4rem;color:var(--brown-dark);margin-bottom:4px;}
+.qr-score{font-size:.92rem;color:var(--brown-mid);margin-bottom:14px;}
+.qr-bar{height:13px;background:#e8d5bf;border-radius:30px;overflow:hidden;margin:7px 0 16px;}
+.qr-bar-fill{height:100%;background:linear-gradient(90deg,var(--orange),#ffd580);border-radius:30px;transition:width 1s ease;}
+.qr-restart-btn{padding:11px 28px;background:linear-gradient(135deg,var(--brown-dark),var(--brown-mid));
+  color:#fff;border:none;border-radius:13px;font-family:var(--font-main);font-size:.92rem;
+  cursor:pointer;transition:all .2s;box-shadow:var(--shadow);}
+.qr-restart-btn:hover{transform:translateY(-2px);}
+.go-cert-btn{padding:11px 28px;background:linear-gradient(135deg,var(--orange),var(--orange-light));
+  color:#fff;border:none;border-radius:13px;font-family:var(--font-main);font-size:.92rem;
+  cursor:pointer;transition:all .2s;box-shadow:var(--shadow);margin-top:7px;display:none;}
+.go-cert-btn:hover{transform:translateY(-2px);}
+
+/* ===== TAB 5: CERTIFICATE ===== */
+.cert-layout{max-width:700px;margin:0 auto;}
+.cert-locked-box{background:linear-gradient(135deg,#3d1f0a,#5c3317);color:#fff;
+  border-radius:var(--radius);padding:22px;text-align:center;box-shadow:var(--shadow);margin-bottom:14px;}
+.cert-locked-t{font-family:var(--font-main);font-size:1.15rem;margin-bottom:7px;}
+.cert-locked-s{font-size:.8rem;opacity:.8;line-height:1.5;}
+.cert-editor{display:flex;flex-direction:column;gap:12px;}
+.cert-ctrl{background:var(--cream);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);}
+.ctrl-row{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:9px;align-items:center;}
+.ctrl-lbl{font-family:var(--font-main);font-size:.83rem;color:var(--brown-mid);width:75px;flex-shrink:0;}
+.ctrl-inp{flex:1;padding:7px 11px;border:2px solid var(--brown-light);border-radius:9px;
+  font-family:var(--font-body);font-size:.88rem;color:var(--brown-dark);background:#fff;min-width:130px;}
+.ctrl-inp:focus{outline:none;border-color:var(--orange);}
+.ep{display:flex;flex-wrap:wrap;gap:4px;}
+.ep-opt{width:32px;height:32px;border:2px solid transparent;border-radius:7px;
+  background:var(--orange-pale);font-size:1.05rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .14s;}
+.ep-opt:hover{border-color:var(--orange);}
+.ep-opt.sel{border-color:var(--orange);background:var(--orange);transform:scale(1.1);}
+.clr-dot{width:26px;height:26px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:all .15s;}
+.clr-dot.sel{border-color:#222;transform:scale(1.15);}
+.cert-preview-wrap{display:flex;justify-content:center;}
+.cert-paper{width:100%;max-width:560px;background:linear-gradient(145deg,#fffef8,#fff9f0);
+  border-radius:18px;padding:28px 24px;text-align:center;position:relative;
+  box-shadow:0 8px 40px rgba(92,51,23,.2),0 0 0 4px var(--brown-light),0 0 0 7px var(--cream),0 0 0 9px var(--brown-light);
+  overflow:hidden;}
+.cert-paper::before{content:'';position:absolute;inset:16px;
+  border:1.5px solid rgba(196,154,108,.28);border-radius:12px;pointer-events:none;}
+.cert-wm{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  font-size:5.5rem;opacity:.04;pointer-events:none;user-select:none;}
+.cert-deco{font-size:1.3rem;letter-spacing:5px;margin-bottom:5px;}
+.cert-sub-top{font-family:var(--font-main);font-size:.7rem;letter-spacing:3px;margin-bottom:12px;}
+.cert-main-t{font-family:var(--font-main);font-size:clamp(1.1rem,3.5vw,1.6rem);color:var(--brown-dark);margin-bottom:3px;}
+.cert-issue-t{font-size:.77rem;color:var(--brown-mid);margin-bottom:14px;}
+.cert-name-box{background:linear-gradient(135deg,var(--orange-pale),#fdf0e0);
+  border-radius:11px;padding:11px 18px;margin:10px auto;max-width:300px;
+  border:2px solid rgba(196,154,108,.38);}
+.cert-name-d{font-family:var(--font-main);font-size:clamp(1.2rem,4.5vw,1.8rem);color:var(--brown-dark);}
+.cert-name-s{font-size:.7rem;color:var(--brown-mid);margin-top:2px;}
+.cert-div{height:2px;background:linear-gradient(90deg,transparent,var(--brown-light),transparent);margin:12px 0;}
+.cert-body{font-size:.75rem;color:var(--brown-mid);line-height:1.7;margin-bottom:12px;}
+.cert-rocks-row{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.cert-chip{background:var(--orange-pale);border:1.5px solid var(--brown-light);
+  border-radius:20px;padding:3px 9px;font-family:var(--font-main);font-size:.68rem;color:var(--brown-dark);}
+.cert-btm{display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px;flex-wrap:wrap;gap:8px;}
+.cert-issuer{text-align:left;}
+.cert-issuer-n{font-family:var(--font-main);font-size:.9rem;color:var(--brown-dark);}
+.cert-issuer-s{font-size:.64rem;color:var(--brown-light);}
+.cert-seal-el{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:1.5rem;box-shadow:0 4px 12px rgba(224,123,57,.4);}
+.cert-date-d{font-size:.67rem;color:var(--brown-light);text-align:right;}
+.cert-print-btn{width:100%;padding:12px;background:linear-gradient(135deg,var(--brown-dark),var(--brown-mid));
+  color:#fff;border:none;border-radius:13px;font-family:var(--font-main);font-size:.95rem;
+  cursor:pointer;transition:all .2s;box-shadow:var(--shadow);}
+.cert-print-btn:hover{transform:translateY(-2px);}
+
+/* MODALS */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);
+  z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-ov.open{display:flex;}
+.modal-box{background:var(--cream);border-radius:22px;padding:22px;max-width:330px;
+  width:90%;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:popIn .3s ease;
+  position:relative;border:3px solid var(--brown-light);}
+.modal-close{position:absolute;top:9px;right:11px;background:none;border:none;
+  font-size:1.25rem;cursor:pointer;color:var(--brown-mid);}
+.modal-rock-icon{width:60px;height:60px;margin:0 auto 6px;}
+.modal-title{font-family:var(--font-main);font-size:1.15rem;color:var(--brown-dark);text-align:center;margin:5px 0 11px;}
+.modal-row{display:flex;justify-content:space-between;padding:6px 0;
+  border-bottom:1px solid rgba(196,154,108,.2);font-size:.83rem;}
+.modal-row:last-child{border-bottom:none;}
+.modal-lbl{color:var(--brown-mid);}
+.modal-val{color:var(--brown-dark);font-weight:700;}
+.info-box{background:var(--cream);border-radius:22px;padding:22px;max-width:400px;
+  width:93%;box-shadow:0 20px 60px rgba(0,0,0,.3);animation:popIn .3s ease;
+  position:relative;border:3px solid var(--brown-light);max-height:85vh;overflow-y:auto;}
+.info-sec{margin-bottom:12px;}
+.info-sec-t{font-family:var(--font-main);font-size:.9rem;color:var(--brown-dark);
+  margin-bottom:4px;padding-bottom:3px;border-bottom:2px solid var(--orange-pale);}
+.info-txt{font-size:.78rem;color:var(--brown-mid);line-height:1.6;}
+.info-hl{background:var(--orange-pale);border-radius:7px;padding:5px 9px;
+  margin-top:5px;font-size:.76rem;color:var(--brown-dark);}
+
+/* EFFECT */
+.status-effect{position:fixed;top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(0);
+  background:linear-gradient(135deg,var(--orange),#ffd580);
+  color:var(--brown-dark);border-radius:18px;padding:16px 28px;
+  font-family:var(--font-main);font-size:1.2rem;z-index:2000;
+  pointer-events:none;box-shadow:0 16px 48px rgba(0,0,0,.3);text-align:center;white-space:nowrap;}
+.status-effect.show{animation:burstEffect 1.2s ease forwards;}
+@keyframes burstEffect{
+  0%{transform:translate(-50%,-50%) scale(0);opacity:1}
+  40%{transform:translate(-50%,-50%) scale(1.1);opacity:1}
+  70%{transform:translate(-50%,-50%) scale(1);opacity:1}
+  100%{transform:translate(-50%,-60%) scale(.9);opacity:0}}
+</style>
+</head>
+<body>
+
+<!-- ===== SVG ROCK DEFS ===== -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- 사암 (砂岩): sandy texture, warm tan with grain dots -->
+    <symbol id="rock-사암" viewBox="0 0 52 52">
+      <ellipse cx="26" cy="28" rx="22" ry="18" fill="#c8a87a"/>
+      <ellipse cx="26" cy="27" rx="21" ry="17" fill="#d4b48a"/>
+      <ellipse cx="20" cy="22" rx="8" ry="5" fill="#e0c49a" opacity=".6"/>
+      <circle cx="16" cy="26" r="1.5" fill="#b09060" opacity=".7"/>
+      <circle cx="22" cy="30" r="1.2" fill="#a88050" opacity=".7"/>
+      <circle cx="30" cy="24" r="1.8" fill="#b09060" opacity=".6"/>
+      <circle cx="35" cy="30" r="1.3" fill="#a88050" opacity=".7"/>
+      <circle cx="25" cy="35" r="1.4" fill="#b09060" opacity=".6"/>
+      <circle cx="18" cy="33" r="1" fill="#908040" opacity=".5"/>
+      <circle cx="33" cy="22" r="1.1" fill="#b09060" opacity=".6"/>
+      <circle cx="28" cy="20" r="1.3" fill="#a88050" opacity=".5"/>
+      <ellipse cx="26" cy="27" rx="21" ry="17" fill="none" stroke="#a88050" stroke-width="1.2"/>
+    </symbol>
+    <!-- 석회암 (石灰岩): pale grey, layered -->
+    <symbol id="rock-석회암" viewBox="0 0 52 52">
+      <ellipse cx="26" cy="28" rx="22" ry="17" fill="#c0c0b0"/>
+      <ellipse cx="26" cy="27" rx="21" ry="16" fill="#d0d0c0"/>
+      <ellipse cx="26" cy="23" rx="17" ry="4" fill="#e0e0d4" opacity=".5"/>
+      <line x1="8" y1="27" x2="44" y2="25" stroke="#b0b0a0" stroke-width="1.2" opacity=".6"/>
+      <line x1="9" y1="30" x2="43" y2="29" stroke="#a8a898" stroke-width="1" opacity=".5"/>
+      <line x1="10" y1="33" x2="42" y2="33" stroke="#b0b0a0" stroke-width="1" opacity=".4"/>
+      <ellipse cx="26" cy="27" rx="21" ry="16" fill="none" stroke="#a0a090" stroke-width="1.2"/>
+    </symbol>
+    <!-- 화강암 (花崗岩): speckled grey/pink -->
+    <symbol id="rock-화강암" viewBox="0 0 52 52">
+      <ellipse cx="26" cy="28" rx="22" ry="18" fill="#c0b8b0"/>
+      <ellipse cx="26" cy="27" rx="21" ry="17" fill="#d0c8c0"/>
+      <rect x="15" y="20" width="5" height="2" rx="1" fill="#e0a0a0" opacity=".7" transform="rotate(-10,17,21)"/>
+      <rect x="26" y="23" width="4" height="2" rx="1" fill="#e0a0a0" opacity=".6" transform="rotate(5,28,24)"/>
+      <rect x="20" y="30" width="6" height="2" rx="1" fill="#ddd" opacity=".7" transform="rotate(-5,23,31)"/>
+      <rect x="30" y="28" width="5" height="2" rx="1" fill="#ccc" opacity=".6" transform="rotate(8,32,29)"/>
+      <circle cx="17" cy="26" r="2" fill="#888" opacity=".6"/>
+      <circle cx="28" cy="18" r="1.5" fill="#888" opacity=".5"/>
+      <circle cx="35" cy="26" r="2" fill="#777" opacity=".6"/>
+      <circle cx="22" cy="34" r="1.8" fill="#888" opacity=".5"/>
+      <circle cx="32" cy="34" r="1.5" fill="#777" opacity=".6"/>
+      <ellipse cx="26" cy="27" rx="21" ry="17" fill="none" stroke="#a0988e" stroke-width="1.2"/>
+    </symbol>
+    <!-- 이암 (泥岩): dark grey-brown, fine texture -->
+    <symbol id="rock-이암" viewBox="0 0 52 52">
+      <ellipse cx="26" cy="28" rx="22" ry="17" fill="#786860"/>
+      <ellipse cx="26" cy="27" rx="21" ry="16" fill="#887870"/>
+      <ellipse cx="20" cy="22" rx="9" ry="5" fill="#988880" opacity=".4"/>
+      <line x1="8" y1="25" x2="44" y2="24" stroke="#686058" stroke-width="1" opacity=".5"/>
+      <line x1="8" y1="29" x2="44" y2="28" stroke="#686058" stroke-width="1" opacity=".4"/>
+      <line x1="8" y1="33" x2="44" y2="32" stroke="#686058" stroke-width=".8" opacity=".3"/>
+      <ellipse cx="26" cy="27" rx="21" ry="16" fill="none" stroke="#605850" stroke-width="1.2"/>
+    </symbol>
+    <!-- 규암 (珪岩): white/light grey, hard, smooth -->
+    <symbol id="rock-규암" viewBox="0 0 52 52">
+      <ellipse cx="26" cy="28" rx="22" ry="17" fill="#d0d8e0"/>
+      <ellipse cx="26" cy="27" rx="21" ry="16" fill="#e8eef4"/>
+      <ellipse cx="20" cy="22" rx="9" ry="5" fill="#fff" opacity=".5"/>
+      <ellipse cx="32" cy="31" rx="7" ry="4" fill="#c8d0d8" opacity=".4"/>
+      <ellipse cx="26" cy="27" rx="21" ry="16" fill="none" stroke="#a8b4c0" stroke-width="1.5"/>
+      <ellipse cx="26" cy="27" rx="18" ry="13" fill="none" stroke="#b8c4d0" stroke-width=".8" opacity=".5"/>
+    </symbol>
+    <!-- 대리암 (大理岩): white with grey veins -->
+    <symbol id="rock-대리암" viewBox="0 0 52 52">
+      <ellipse cx="26" cy="28" rx="22" ry="17" fill="#e0ddd8"/>
+      <ellipse cx="26" cy="27" rx="21" ry="16" fill="#f0ede8"/>
+      <path d="M12 20 Q20 26 16 34" stroke="#b0a8a0" stroke-width="1.5" fill="none" opacity=".7"/>
+      <path d="M18 16 Q26 22 30 32" stroke="#c0b8b0" stroke-width="1.2" fill="none" opacity=".6"/>
+      <path d="M30 18 Q24 28 38 32" stroke="#b8b0a8" stroke-width="1" fill="none" opacity=".5"/>
+      <path d="M22 36 Q28 30 36 36" stroke="#c0b8b0" stroke-width="1" fill="none" opacity=".4"/>
+      <ellipse cx="26" cy="27" rx="21" ry="16" fill="none" stroke="#b0a8a0" stroke-width="1.5"/>
+    </symbol>
+    <!-- 편암 (片岩): layered dark with shimmer lines -->
+    <symbol id="rock-편암" viewBox="0 0 52 52">
+      <ellipse cx="26" cy="28" rx="22" ry="17" fill="#504858"/>
+      <ellipse cx="26" cy="27" rx="21" ry="16" fill="#605868"/>
+      <line x1="6" y1="22" x2="46" y2="20" stroke="#a090b0" stroke-width="2" opacity=".8"/>
+      <line x1="6" y1="25" x2="46" y2="23" stroke="#8878a0" stroke-width="1.5" opacity=".7"/>
+      <line x1="6" y1="28" x2="46" y2="27" stroke="#c0b0d0" stroke-width="2.5" opacity=".7"/>
+      <line x1="6" y1="31" x2="46" y2="30" stroke="#a090b0" stroke-width="1.5" opacity=".7"/>
+      <line x1="6" y1="34" x2="46" y2="33" stroke="#8878a0" stroke-width="1.5" opacity=".6"/>
+      <ellipse cx="26" cy="27" rx="21" ry="16" fill="none" stroke="#7868a0" stroke-width="1.5"/>
+    </symbol>
+    <!-- 편마암 (片麻岩): banded light+dark -->
+    <symbol id="rock-편마암" viewBox="0 0 52 52">
+      <ellipse cx="26" cy="28" rx="22" ry="17" fill="#787070"/>
+      <ellipse cx="26" cy="27" rx="21" ry="16" fill="#888080"/>
+      <line x1="6" y1="21" x2="46" y2="20" stroke="#ddd8d0" stroke-width="2.5" opacity=".8"/>
+      <line x1="6" y1="24" x2="46" y2="23" stroke="#504848" stroke-width="2" opacity=".9"/>
+      <line x1="6" y1="27" x2="46" y2="26" stroke="#e0dbd4" stroke-width="2.5" opacity=".8"/>
+      <line x1="6" y1="30" x2="46" y2="29" stroke="#504848" stroke-width="2" opacity=".9"/>
+      <line x1="6" y1="33" x2="46" y2="32" stroke="#ddd8d0" stroke-width="2.5" opacity=".7"/>
+      <ellipse cx="26" cy="27" rx="21" ry="16" fill="none" stroke="#585050" stroke-width="1.5"/>
+    </symbol>
+    <!-- 편암 small variant for oven -->
+    <symbol id="rock-편암-sm" viewBox="0 0 52 52">
+      <use href="#rock-편암"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="app-header">
+  <div class="header-top">
+    <div>
+      <div class="app-title">🌋 지구의 오븐 : 다이내믹 변성암 베이커리</div>
+    </div>
+    <button class="info-btn" onclick="openInfoModal()">ℹ</button>
+  </div>
+  <div class="app-subtitle">열과 압력으로 암석을 변신시켜 보세요! 🍪</div>
+  <div class="credit-bar">제작: 조승재(과학이조선생) | 문의: 인스타그램 @science_is_jo</div>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab(0)">🧪 오븐 실험실</button>
+    <button class="tab-btn" onclick="switchTab(1)">🤖 로봇 배틀</button>
+    <button class="tab-btn" onclick="switchTab(2)">📖 암석 도감</button>
+    <button class="tab-btn" onclick="switchTab(3)">📝 종합 퀴즈</button>
+    <button class="tab-btn" onclick="switchTab(4)">🏅 자격증</button>
+  </div>
+</div>
+
+<!-- ===== TAB 1: LAB ===== -->
+<div class="panel active" id="panel-0">
+  <div class="sec-title">🧪 지구의 오븐 실험실</div>
+  <div class="card" style="margin-bottom:10px;">
+    <div class="sec-title" style="font-size:.92rem;">① 원래 암석 선택</div>
+    <div class="mat-row" id="mat-row">
+      <button class="mat-btn" onclick="Lab.select('사암')">🪨 사암</button>
+      <button class="mat-btn" onclick="Lab.select('석회암')">🪨 석회암</button>
+      <button class="mat-btn" onclick="Lab.select('화강암')">🪨 화강암</button>
+      <button class="mat-btn" onclick="Lab.select('이암')">🪨 이암</button>
+      <button class="mat-btn hidden" id="schist-mat-btn" onclick="Lab.select('편암')">🪨 편암 (2단계)</button>
+    </div>
+    <div class="lab-layout">
+      <div>
+        <div class="sec-title" style="font-size:.85rem;margin-bottom:6px;">② 열 → 압력 순서로 변성!</div>
+        <div class="oven-box">
+          <div class="oven-door-lbl">🔥 지구의 오븐 🔥</div>
+          <div id="oven-icon-wrap">
+            <svg class="oven-icon" id="oven-icon"><use href="#rock-사암"/></svg>
+          </div>
+          <div class="oven-lbl" id="oven-lbl">원래 암석을 선택하세요</div>
+          <div class="stage-dots" id="stage-dots">
+            <div class="s-dot" id="dot0"><span class="s-dot-lbl" id="dlbl0"></span></div>
+            <span style="color:rgba(255,200,100,.35);font-size:.65rem;">→</span>
+            <div class="s-dot" id="dot1"><span class="s-dot-lbl" id="dlbl1"></span></div>
+            <span style="color:rgba(255,200,100,.35);font-size:.65rem;">→</span>
+            <div class="s-dot" id="dot2"><span class="s-dot-lbl" id="dlbl2"></span></div>
+          </div>
+        </div>
+        <div class="gauge-wrap">
+          <div class="gauge-lbl-row">
+            <span>🌡️ 변성 게이지</span>
+            <span id="gauge-pct">0%</span>
+          </div>
+          <div class="gauge-track">
+            <div class="mid-mark-lbl" id="mid-lbl"></div>
+            <div class="mid-mark" id="mid-mark"></div>
+            <div class="gauge-fill heat-only" id="gauge-fill" style="width:0%"></div>
+          </div>
+          <div class="gauge-hint" id="gauge-hint" style="color:var(--brown-light);">원래 암석을 선택해 실험을 시작하세요!</div>
+        </div>
+        <div class="action-row">
+          <button class="heat-btn" id="heat-btn" onclick="Lab.heat()" disabled>🔥 열 가하기</button>
+          <button class="press-btn" id="press-btn" onclick="Lab.press()" disabled>⬇️ 압력 누르기</button>
+        </div>
+        <button class="next-stage-btn" id="next-stage-btn" onclick="Lab.nextStage()">✨ 편암 완성! → 편마암으로 계속할까요?</button>
+        <div class="result-banner" id="result-banner">
+          <div class="rn" id="result-name"></div>
+          <div class="rs" id="result-sub"></div>
+        </div>
+        <button class="reset-btn" id="reset-btn" onclick="Lab.reset()">🔄 다시 실험하기</button>
+      </div>
+      <div>
+        <!-- Microscope: only shown for 편암/편마암 -->
+        <div id="scope-visible" class="scope-wrap" style="display:none;">
+          <div class="scope-panel">
+            <div class="scope-title">🔬 돋보기 창 — 엽리 형성 관찰</div>
+            <div class="micro-canvas" id="micro-canvas">
+              <div class="p-arrow top" id="arr-top">⬇️ 압력</div>
+              <div class="p-arrow bottom" id="arr-bot">⬆️ 압력</div>
+            </div>
+            <div style="text-align:center;">
+              <span class="fol-badge no" id="fol-badge">〰️ 엽리: 미형성</span>
+            </div>
+            <div class="micro-legend" id="micro-legend">광물이 압력에 의해 납작해지며 엽리를 형성해요</div>
+          </div>
+        </div>
+        <!-- No-scope message for other rocks -->
+        <div id="scope-hidden" class="scope-na-msg">
+          <div style="font-size:1.6rem;">🔬</div>
+          <div>이 암석은 엽리가 형성되지 않아요</div>
+          <div style="font-size:.65rem;opacity:.7;">편암·편마암을 만들 때<br>광물 변화를 관찰할 수 있어요!</div>
+        </div>
+        <div style="background:linear-gradient(135deg,#fff8f0,#fde8d4);border-radius:11px;padding:9px 11px;margin-top:9px;border:1.5px solid rgba(224,123,57,.28);">
+          <div style="font-size:.7rem;color:var(--brown-mid);line-height:1.7;">
+            <strong style="color:var(--brown-dark);">💡 엽리 규칙</strong><br>
+            ✅ 엽리 있음: <strong>편암, 편마암</strong><br>
+            ❌ 엽리 없음: <strong>규암, 대리암</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="background:linear-gradient(135deg,#fff8f0,#fde8d4);border-color:rgba(224,123,57,.28);">
+    <div style="font-size:.78rem;color:var(--brown-mid);line-height:1.7;">
+      <strong style="color:var(--brown-dark);">💡 변성 규칙</strong>&nbsp;
+      사암→규암 | 석회암→대리암 | 화강암→편마암<br>
+      이암→<span style="color:var(--orange);font-weight:700;">편암</span>→<span style="color:var(--red);font-weight:700;">편마암</span> (2단 진화! ⭐ 이암을 먼저 실험해보세요!)
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB 2: ROBOT BATTLE ===== -->
+<div class="panel" id="panel-1">
+  <!-- Start Screen -->
+  <div id="btl-start" class="battle-screen">
+    <div style="font-size:3rem;margin-bottom:7px;">🤖 VS 🧑‍🍳</div>
+    <div class="btl-screen-title">로봇 암석사 대결!</div>
+    <div class="btl-screen-sub">
+      손님이 원하는 <strong>변성암</strong>을 로봇보다 빠르게 조합하세요!<br>
+      카드를 <strong>드래그 앤 드롭</strong>으로 슬롯에 넣고 조합하기 버튼을 누르세요!<br>
+      빠를수록 로봇 배터리를 더 많이 깎아요. 배터리 0%가 되면 승리! 🏆
+    </div>
+    <button class="start-btl-btn" onclick="Battle.start()">⚔️ 대결 시작!</button>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="btl-game" style="display:none;">
+    <div class="battle-header-box">
+      <div class="btl-title">🤖 로봇 암석사 대결!</div>
+      <div class="btl-desc">카드를 드래그해서 슬롯에 놓거나, 클릭해서 추가하세요!</div>
+    </div>
+    <div class="scoreboard">
+      <div class="p-board">
+        <div class="b-label">🧑‍🍳 나</div>
+        <div class="p-score" id="p-score">0</div>
+        <div style="font-size:.62rem;color:var(--green);font-family:var(--font-main);">콤보 점수</div>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div class="r-board">
+        <div class="b-label">🤖 로봇 암석사</div>
+        <div class="robot-row">
+          <div class="robot-face" id="robot-face">🤖</div>
+          <div class="batt-bar">
+            <div class="batt-lbl" id="batt-lbl">배터리 100%</div>
+            <div class="batt-track"><div class="batt-fill" id="batt-fill" style="width:100%;"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="order-box">
+      <div class="order-lbl">🛎️ 손님 주문</div>
+      <div class="order-rock" id="order-rock">대기 중...</div>
+      <div class="timer-row">
+        <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+        <div class="timer-lbl" id="timer-lbl">--s</div>
+      </div>
+    </div>
+
+    <!-- Labeled slot groups -->
+    <div class="bslots-area">
+      <div style="color:rgba(196,181,232,.65);font-family:var(--font-main);font-size:.76rem;margin-bottom:9px;">🧪 조합 슬롯 — 카드를 드래그하거나 클릭해서 넣으세요</div>
+      <div class="bslot-groups" id="bslot-groups">
+        <!-- Rendered dynamically -->
+      </div>
+      <div class="battle-act-row">
+        <button class="combine-btn-b" onclick="Battle.combine()">🔮 조합하기!</button>
+        <button class="clear-btn-b" onclick="Battle.clrSlots()">🗑️ 초기화</button>
+        <button class="stop-btn-b" onclick="Battle.stop()">⏹ 중지</button>
+      </div>
+      <div class="brp" id="brp"><div class="brp-t" id="brp-t"></div><div class="brp-s" id="brp-s"></div></div>
+    </div>
+
+    <div class="b-deck">
+      <div class="sec-title" style="font-size:.88rem;">🃏 카드덱 — 드래그하거나 클릭해서 슬롯에 추가</div>
+      <div class="deck-cat">🪨 원래 암석</div><div class="card-row" id="b-rocks"></div>
+      <div class="deck-cat">⚡ 열과 압력</div><div class="card-row" id="b-actions"></div>
+      <div class="deck-cat">✨ 특징 (엽리)</div><div class="card-row" id="b-features"></div>
+      <div id="b-schist-section" style="display:none;"><div class="deck-cat">🪨 중간 단계 암석</div><div class="card-row" id="b-schist"></div></div>
+    </div>
+  </div>
+
+  <!-- End Screen -->
+  <div id="btl-end" style="display:none;" class="battle-screen">
+    <div class="qr-emoji" id="btl-end-e">🏆</div>
+    <div class="btl-screen-title" id="btl-end-t">승리!</div>
+    <div class="btl-screen-sub" id="btl-end-s"></div>
+    <button class="start-btl-btn" onclick="Battle.restart()">🔄 다시 대결</button>
+    <button class="start-btl-btn" onclick="switchTab(0)" style="background:linear-gradient(135deg,var(--brown-dark),var(--brown-mid));margin-top:8px;">🔙 메뉴로</button>
+  </div>
+</div>
+
+<!-- ===== TAB 3: GUIDE ===== -->
+<div class="panel" id="panel-2">
+  <div class="concept-bar">
+    💡 <strong>엽리</strong>: 압력의 <strong>수직 방향</strong>으로 광물이 배열된 줄무늬<br>
+    <span style="font-size:.74rem;opacity:.85;">🍫 초코칩 찰흙 비유 — 꾹 누르면 초코칩이 납작해지며 가로 줄무늬가 생겨요!</span>
+  </div>
+  <div class="sec-title">📖 변성암 도감</div>
+  <div class="rock-grid" id="rock-grid"></div>
+</div>
+
+<div class="modal-ov" id="rock-modal" onclick="if(event.target.id==='rock-modal'){SFX.modalClose();this.classList.remove('open')}">
+  <div class="modal-box">
+    <button class="modal-close" onclick="SFX.modalClose();document.getElementById('rock-modal').classList.remove('open')">✕</button>
+    <svg class="modal-rock-icon" id="m-icon"><use id="m-icon-use" href="#rock-규암"/></svg>
+    <div class="modal-title" id="m-title"></div>
+    <div class="modal-row"><span class="modal-lbl">원래 암석</span><span class="modal-val" id="m-origin"></span></div>
+    <div class="modal-row"><span class="modal-lbl">변성 조건</span><span class="modal-val" id="m-cond"></span></div>
+    <div class="modal-row"><span class="modal-lbl">엽리 유무</span><span class="modal-val" id="m-fol"></span></div>
+    <div class="modal-row"><span class="modal-lbl">특징</span><span class="modal-val" id="m-desc"></span></div>
+  </div>
+</div>
+
+<!-- ===== TAB 4: QUIZ ===== -->
+<div class="panel" id="panel-3">
+  <div class="quiz-wrap">
+    <div class="mole-npc">
+      <div class="mole-face" id="mole-face">🦔</div>
+      <div>
+        <div class="mole-name">두더지 제빵장 모울 🍞</div>
+        <div class="mole-speech" id="mole-speech">안녕! 나는 지구 오븐의 제빵장 모울이야. 변성암에 대해 얼마나 알고 있는지 함께 알아보자!</div>
+      </div>
+    </div>
+    <div id="quiz-game">
+      <div class="quiz-counter" id="quiz-counter">문제 1 / 8</div>
+      <div class="quiz-prog-bar"><div class="quiz-prog-fill" id="quiz-prog" style="width:0%"></div></div>
+      <div class="quiz-q-card">
+        <div class="quiz-q-num" id="q-num">Q1</div>
+        <div class="quiz-q-text" id="q-text"></div>
+        <div class="quiz-hint" id="q-hint"></div>
+        <div class="quiz-opts" id="q-opts"></div>
+        <div class="quiz-fb" id="q-fb"></div>
+        <button class="quiz-next-btn" id="q-next" onclick="Quiz.next()">다음 문제 →</button>
+      </div>
+    </div>
+    <div class="quiz-result" id="quiz-result">
+      <div class="qr-emoji" id="qr-trophy">🏆</div>
+      <div class="qr-title" id="qr-title">완주!</div>
+      <div class="qr-score" id="qr-score"></div>
+      <div class="qr-bar"><div class="qr-bar-fill" id="qr-bar-fill" style="width:0%"></div></div>
+      <div id="qr-mole-msg" style="margin:10px 0;font-size:.85rem;color:var(--brown-mid);line-height:1.5;"></div>
+      <button class="qr-restart-btn" onclick="Quiz.restart()">🔄 다시 도전!</button><br>
+      <button class="go-cert-btn" id="go-cert-btn" onclick="switchTab(4)">🏅 자격증 받으러 가기!</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TAB 5: CERTIFICATE ===== -->
+<div class="panel" id="panel-4">
+  <div class="cert-layout">
+    <div id="cert-locked" class="cert-locked-box" style="display:none;">
+      <div class="cert-locked-t">🔒 자격증은 종합 퀴즈 완료 후 발급됩니다!</div>
+      <div class="cert-locked-s">종합 퀴즈 탭에서 퀴즈를 완료해주세요.<br>퀴즈를 마치면 나만의 자격증을 꾸밀 수 있어요!</div>
+    </div>
+    <div id="cert-editor" style="display:none;">
+      <div class="sec-title">🏅 변성암 베이커리 자격증 커스터마이징</div>
+      <div class="cert-editor">
+        <div class="cert-ctrl">
+          <div class="sec-title" style="font-size:.88rem;">✏️ 내용 입력</div>
+          <div class="ctrl-row"><span class="ctrl-lbl">이름</span><input class="ctrl-inp" id="c-name" placeholder="이름 입력" oninput="Cert.update()"></div>
+          <div class="ctrl-row"><span class="ctrl-lbl">한 마디</span><input class="ctrl-inp" id="c-msg" placeholder="예) 변성암 마스터!" oninput="Cert.update()"></div>
+          <div class="ctrl-row"><span class="ctrl-lbl">발급 기관</span><input class="ctrl-inp" id="c-issuer" placeholder="예) 조선생 과학교실" oninput="Cert.update()"></div>
+          <div style="margin-top:9px;">
+            <div class="ctrl-lbl" style="margin-bottom:5px;">🎨 테마 색</div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;" id="clr-pick">
+              <div class="clr-dot sel" style="background:#e07b39;" onclick="Cert.setColor('#e07b39',this)"></div>
+              <div class="clr-dot" style="background:#5a9e6f;" onclick="Cert.setColor('#5a9e6f',this)"></div>
+              <div class="clr-dot" style="background:#4a7fb5;" onclick="Cert.setColor('#4a7fb5',this)"></div>
+              <div class="clr-dot" style="background:#7b5ea7;" onclick="Cert.setColor('#7b5ea7',this)"></div>
+              <div class="clr-dot" style="background:#c0392b;" onclick="Cert.setColor('#c0392b',this)"></div>
+              <div class="clr-dot" style="background:#5c3317;" onclick="Cert.setColor('#5c3317',this)"></div>
+            </div>
+          </div>
+          <div style="margin-top:9px;">
+            <div class="ctrl-lbl" style="margin-bottom:5px;">🌟 도장</div>
+            <div class="ep" id="seal-pick">
+              <div class="ep-opt sel" onclick="Cert.setSeal('🌋',this)">🌋</div>
+              <div class="ep-opt" onclick="Cert.setSeal('🏆',this)">🏆</div>
+              <div class="ep-opt" onclick="Cert.setSeal('⭐',this)">⭐</div>
+              <div class="ep-opt" onclick="Cert.setSeal('🔬',this)">🔬</div>
+              <div class="ep-opt" onclick="Cert.setSeal('💎',this)">💎</div>
+              <div class="ep-opt" onclick="Cert.setSeal('🦔',this)">🦔</div>
+              <div class="ep-opt" onclick="Cert.setSeal('🍞',this)">🍞</div>
+              <div class="ep-opt" onclick="Cert.setSeal('🪨',this)">🪨</div>
+            </div>
+          </div>
+        </div>
+        <div class="cert-preview-wrap">
+          <div class="cert-paper" id="cert-paper">
+            <div class="cert-wm">🌋</div>
+            <div class="cert-deco" id="cert-deco" style="color:var(--orange);">✦ ✦ ✦</div>
+            <div class="cert-sub-top" style="color:var(--brown-light);">CERTIFICATE OF ACHIEVEMENT</div>
+            <div class="cert-main-t">🌋 변성암 베이커리 자격증</div>
+            <div class="cert-issue-t">이 자격증은 지구의 오븐에서 변성암 제조 실습을 성공적으로 완료한</div>
+            <div class="cert-name-box">
+              <div class="cert-name-d" id="cert-name-d">이름을 입력하세요</div>
+              <div class="cert-name-s" id="cert-msg-d">변성암 마스터!</div>
+            </div>
+            <div class="cert-div"></div>
+            <div class="cert-body">에게 <strong>지구의 오븐 : 다이내믹 변성암 베이커리</strong>의<br>변성암 형성 원리, 엽리의 생성, 다양한 변성암의 특성을<br>성공적으로 이해하고 실험하였음을 인증합니다.</div>
+            <div class="cert-rocks-row">
+              <span class="cert-chip">규암</span>
+              <span class="cert-chip">대리암</span>
+              <span class="cert-chip">편암</span>
+              <span class="cert-chip">편마암</span>
+            </div>
+            <div class="cert-div"></div>
+            <div class="cert-btm">
+              <div class="cert-issuer">
+                <div class="cert-issuer-n" id="cert-issuer-d">조선생 과학교실</div>
+                <div class="cert-issuer-s">제작: 조승재(과학이조선생)</div>
+                <div class="cert-issuer-s">@science_is_jo</div>
+              </div>
+              <div class="cert-seal-el" id="cert-seal" style="background:linear-gradient(135deg,#e07b39,#8b5e3c);">🌋</div>
+              <div class="cert-date-d"><div id="cert-date-d"></div><div style="font-size:.6rem;color:var(--brown-light);margin-top:1px;">발급일</div></div>
+            </div>
+          </div>
+        </div>
+        <button class="cert-print-btn" onclick="Cert.print()">🖨️ 인쇄 / 저장하기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Info Modal -->
+<div class="modal-ov" id="info-modal" onclick="if(event.target.id==='info-modal'){SFX.modalClose();this.classList.remove('open')}">
+  <div class="info-box">
+    <button class="modal-close" onclick="SFX.modalClose();document.getElementById('info-modal').classList.remove('open')">✕</button>
+    <div style="text-align:center;font-size:2rem;margin-bottom:7px;">🌋</div>
+    <div style="font-family:var(--font-main);font-size:1.05rem;color:var(--brown-dark);text-align:center;margin-bottom:12px;">지구의 오븐 : 다이내믹 변성암 베이커리</div>
+    <div class="info-sec">
+      <div class="info-sec-t">📌 앱 소개</div>
+      <div class="info-txt">중학교 학생들이 <strong>변성암의 형성 원리</strong>를 재미있게 배울 수 있는 인터랙티브 교육용 웹앱입니다.</div>
+    </div>
+    <div class="info-sec">
+      <div class="info-sec-t">🎮 탭별 사용법</div>
+      <div class="info-txt">
+        <strong>🧪 오븐 실험실</strong> — 원래 암석 선택 → 열 가하기 → 압력 누르기 순서 필수! 열과 압력을 모두 가해야 변성암이 완성돼요. 이암은 2단 진화(편암→편마암) 체험 가능.<br><br>
+        <strong>🤖 로봇 배틀</strong> — 카드를 드래그하거나 클릭해 슬롯에 넣고 조합! 로봇보다 빨리 완성하면 배터리 깎아요. 중지 버튼으로 언제든 멈출 수 있어요.<br><br>
+        <strong>📖 암석 도감</strong> — 획득한 변성암 카드 클릭으로 상세 정보 확인.<br><br>
+        <strong>📝 종합 퀴즈</strong> — 8문제 완료 시 전체 도감 해금 + 자격증 발급!<br><br>
+        <strong>🏅 자격증</strong> — 나만의 자격증을 꾸미고 인쇄하세요!
+      </div>
+    </div>
+    <div class="info-sec">
+      <div class="info-sec-t">📚 핵심 개념</div>
+      <div class="info-txt">• 변성암: 높은 열+압력으로 성질이 변한 암석<br>• 엽리: 압력의 수직 방향으로 생기는 광물 줄무늬<br>• 엽리 있음: 편암, 편마암 | 없음: 규암, 대리암<br>• 이암 → 편암 → 편마암 (2단계 변성)</div>
+    </div>
+    <div class="info-sec">
+      <div class="info-sec-t">👨‍🏫 제작 정보</div>
+      <div class="info-hl">제작: <strong>조승재(과학이조선생)</strong><br>문의: 인스타그램 <strong>@science_is_jo</strong></div>
+    </div>
+  </div>
+</div>
+
+<div class="status-effect" id="eff"></div>
+
+<script>
+// ===================== GLOBAL STATE =====================
+const S = { unlocked: new Set(), quizDone: false };
+
+// ===================== TABS =====================
+function switchTab(i){
+  SFX.tabClick();
+  Battle.pause(); // pause battle when leaving tab
+  document.querySelectorAll('.panel').forEach((p,j)=>p.classList.toggle('active',i===j));
+  document.querySelectorAll('.tab-btn').forEach((b,j)=>b.classList.toggle('active',i===j));
+  if(i===2) Guide.render();
+  if(i===3) Quiz.init();
+  if(i===4) Cert.init();
+}
+
+function fx(t){
+  const e=document.getElementById('eff');
+  e.textContent=t; e.classList.remove('show'); void e.offsetWidth; e.classList.add('show');
+  setTimeout(()=>e.classList.remove('show'),1300);
+}
+function openInfoModal(){SFX.modalOpen();document.getElementById('info-modal').classList.add('open');}
+
+// ===================== LAB =====================
+const Lab=(()=>{
+  const ROCKS={
+    '사암':  {svgId:'rock-사암', hasMid:false, mid:null,
+              res:{n:'규암',  svgId:'rock-규암', fol:false}},
+    '석회암':{svgId:'rock-석회암', hasMid:false, mid:null,
+              res:{n:'대리암',svgId:'rock-대리암',fol:false}},
+    '화강암':{svgId:'rock-화강암', hasMid:false, mid:null,
+              res:{n:'편마암',svgId:'rock-편마암',fol:true}},
+    '이암':  {svgId:'rock-이암', hasMid:true,
+              mid:{n:'편암',svgId:'rock-편암',fol:true},
+              res:{n:'편마암',svgId:'rock-편마암',fol:true}},
+    '편암':  {svgId:'rock-편암', hasMid:false, mid:null,
+              res:{n:'편마암',svgId:'rock-편마암',fol:true}, is2nd:true},
+  };
+  const GC=[['#d4956a','#b87040'],['#7ec8a0','#4a9e70'],['#a0b4d8','#6080b0'],
+            ['#e8c870','#c0a050'],['#c090d0','#9060b0'],['#e8a080','#c07050']];
+
+  let sel=null,heatAmt=0,pressAmt=0,done=false,midHit=false,grains=[];
+  const GN=15;
+  // Each action contributes independently up to 50%; total gauge = min(heatAmt,50)+min(pressAmt,50)
+  // Rock completes at gauge=100, requiring BOTH heat and press to reach 100
+
+  function getGauge(){return Math.min(heatAmt,50)+Math.min(pressAmt,50);}
+
+  function select(n){
+    if(!ROCKS[n]) return;
+    SFX.selectRock();
+    sel=n; heatAmt=0; pressAmt=0; done=false; midHit=false;
+    document.querySelectorAll('.mat-btn').forEach(b=>b.classList.toggle('sel',b.textContent.includes(n)));
+    document.getElementById('heat-btn').disabled=false;
+    document.getElementById('press-btn').disabled=true; // press locked until heat>0
+    document.getElementById('result-banner').classList.remove('show');
+    document.getElementById('reset-btn').classList.remove('show');
+    document.getElementById('next-stage-btn').classList.remove('show');
+    setGauge(0,'heat-only');
+    setOven(ROCKS[n].svgId,n);
+    setGaugeHint(false,false);
+
+    const isFol = ROCKS[n].res.fol || ROCKS[n].is2nd;
+    updateScope(false, isFol);
+    document.getElementById('arr-top').classList.remove('vis');
+    document.getElementById('arr-bot').classList.remove('vis');
+
+    // Stage dots
+    const r=ROCKS[n], dotsEl=document.getElementById('stage-dots');
+    if(r.hasMid){
+      dotsEl.style.display='flex';
+      document.getElementById('dlbl0').textContent='이암';
+      document.getElementById('dlbl1').textContent='편암';
+      document.getElementById('dlbl2').textContent='편마암';
+      document.getElementById('dot0').className='s-dot active';
+      document.getElementById('dot1').className='s-dot';
+      document.getElementById('dot2').className='s-dot';
+      document.getElementById('mid-mark').style.display='block';
+      document.getElementById('mid-lbl').style.display='block';
+      document.getElementById('mid-lbl').textContent='편암▲';
+    } else if(r.is2nd){
+      dotsEl.style.display='flex';
+      document.getElementById('dlbl0').textContent='편암';
+      document.getElementById('dlbl1').textContent='';
+      document.getElementById('dlbl2').textContent='편마암';
+      document.getElementById('dot0').className='s-dot active';
+      document.getElementById('dot1').className='s-dot';
+      document.getElementById('dot2').className='s-dot';
+      document.getElementById('mid-mark').style.display='none';
+      document.getElementById('mid-lbl').style.display='none';
+    } else {
+      dotsEl.style.display='none';
+      document.getElementById('mid-mark').style.display='none';
+      document.getElementById('mid-lbl').style.display='none';
+    }
+
+    // Only init grains for foliation rocks
+    if(isFol) initGrains();
+    else document.getElementById('micro-canvas').querySelectorAll('.mineral-grain,.fol-line').forEach(e=>e.remove());
+  }
+
+  function updateScope(foliationVisible, isFolliationRock){
+    // Show microscope only when making foliation rocks
+    document.getElementById('scope-visible').style.display = isFolliationRock ? 'block' : 'none';
+    document.getElementById('scope-hidden').style.display = isFolliationRock ? 'none' : 'block';
+    if(isFolliationRock) setFolBadge(foliationVisible);
+  }
+
+  function initGrains(){
+    const cv=document.getElementById('micro-canvas');
+    cv.querySelectorAll('.mineral-grain,.fol-line').forEach(e=>e.remove());
+    grains=[];
+    const W=cv.offsetWidth||250,H=cv.offsetHeight||185;
+    for(let i=0;i<GN;i++){
+      const c=GC[i%GC.length],sz=14+Math.random()*11;
+      const x=7+Math.random()*(W-sz-14),y=18+Math.random()*(H-sz-38);
+      const el=document.createElement('div');
+      el.className='mineral-grain';
+      el.style.cssText=`width:${sz}px;height:${sz}px;left:${x}px;top:${y}px;background:radial-gradient(circle at 35% 35%,${c[0]},${c[1]});`;
+      cv.appendChild(el);
+      grains.push({el,sz,x,y});
+    }
+    for(let i=0;i<6;i++){
+      const ln=document.createElement('div');
+      ln.className='fol-line';
+      ln.style.top=(12+i*((H-12)/6))+'px';
+      cv.appendChild(ln);
+    }
+  }
+
+  function renderGrains(pct){
+    const t=Math.min(pct/100,1),sx=1+t*2.8,sy=1-t*0.68;
+    grains.forEach(g=>{
+      g.el.style.width=(g.sz*sx)+'px';
+      g.el.style.height=(g.sz*sy)+'px';
+      g.el.style.borderRadius=sy<0.5?'3px':'50%';
+      g.el.style.top=(g.y+t*7)+'px';
+    });
+    document.querySelectorAll('.fol-line').forEach(l=>l.classList.toggle('vis',t>0.25));
+  }
+
+  function setFolBadge(on){
+    const b=document.getElementById('fol-badge');
+    b.className=on?'fol-badge yes':'fol-badge no';
+    b.textContent=on?'〰️ 엽리: 형성됨!':'〰️ 엽리: 미형성';
+  }
+
+  function setGaugeHint(hasHeat,hasPress){
+    const h=document.getElementById('gauge-hint');
+    if(!sel){h.style.color='var(--brown-light)';h.textContent='원래 암석을 선택해 실험을 시작하세요!';return;}
+    if(!hasHeat){
+      h.style.color='#e05c00';
+      h.textContent='🔥 먼저 열을 가해주세요!';
+    } else if(!hasPress){
+      h.style.color='#8b5e3c';
+      h.textContent='⬇️ 이제 압력을 눌러 변성을 완성하세요!';
+    } else {
+      h.style.color='var(--green)';
+      h.textContent='🔥⬇️ 열과 압력을 계속 가하세요!';
+    }
+  }
+
+  function heat(){
+    if(!sel||done||midHit) return;
+    SFX.heatApply();
+    heatAmt=Math.min(heatAmt+10,50);
+    // Enable press once heat starts
+    document.getElementById('press-btn').disabled=false;
+    // Lock heat once maxed at 50, only allow press
+    if(heatAmt>=50) document.getElementById('heat-btn').disabled=true;
+    updateGaugeDisplay();
+    fx('🔥 열 가하는 중!');
+    setGaugeHint(true, pressAmt>0);
+    checkMid(); checkDone();
+  }
+
+  function press(){
+    if(!sel||done||midHit) return;
+    if(heatAmt===0){fx('⚠️ 먼저 열을 가해주세요!');SFX.wrongCombo();return;}
+    SFX.pressApply();
+    pressAmt=Math.min(pressAmt+12,50);
+    // Lock press once maxed, only allow heat
+    if(pressAmt>=50) document.getElementById('press-btn').disabled=true;
+    if(heatAmt<50) document.getElementById('heat-btn').disabled=false;
+    updateGaugeDisplay();
+    const r=ROCKS[sel], showFol=r.res.fol||r.is2nd;
+    if(showFol){
+      document.getElementById('arr-top').classList.add('vis');
+      document.getElementById('arr-bot').classList.add('vis');
+      renderGrains(getGauge());
+      updateScope(true, true);
+      document.getElementById('micro-legend').textContent=`압력 적용 중 — 엽리(줄무늬) 형성 중!`;
+    }
+    setGaugeHint(heatAmt>0, true);
+    checkMid(); checkDone();
+  }
+
+  function updateGaugeDisplay(){
+    const g=getGauge();
+    SFX.gaugeUp();
+    // Color reflects which is dominant
+    let cls='both';
+    if(pressAmt===0) cls='heat-only';
+    else if(heatAmt===0) cls='press-only';
+    document.getElementById('gauge-fill').style.width=g+'%';
+    document.getElementById('gauge-fill').className='gauge-fill '+cls;
+    document.getElementById('gauge-pct').textContent=Math.round(g)+'%';
+  }
+
+  function checkMid(){
+    const r=ROCKS[sel];
+    if(r.hasMid && getGauge()>=50 && !midHit && heatAmt>=25 && pressAmt>=25){
+      midHit=true;
+      setGauge(50,'both');
+      setOven(r.mid.svgId,r.mid.n);
+      renderGrains(50); setFolBadge(true);
+      document.getElementById('dot1').className='s-dot active';
+      document.getElementById('dot0').className='s-dot done';
+      document.getElementById('micro-legend').textContent='✨ 편암 완성! 엽리가 선명하게 형성되었어요!';
+      document.getElementById('heat-btn').disabled=true;
+      document.getElementById('press-btn').disabled=true;
+      document.getElementById('gauge-hint').textContent='✨ 편암 완성!';
+      document.getElementById('gauge-hint').style.color='var(--green)';
+      document.getElementById('next-stage-btn').classList.add('show');
+      S.unlocked.add('편암');
+      SFX.midComplete();
+      fx('편암 완성! 도감 등록!');
+    }
+  }
+
+  function checkDone(){
+    if(!done && !midHit && getGauge()>=100 && heatAmt>=50 && pressAmt>=50){
+      done=true; finishResult();
+    }
+  }
+
+  function nextStage(){
+    SFX.btnClick();
+    document.getElementById('schist-mat-btn').classList.remove('hidden');
+    document.getElementById('next-stage-btn').classList.remove('show');
+    fx('편암을 선택해 편마암으로!');
+    reset(true);
+    setTimeout(()=>select('편암'),80);
+  }
+
+  function finishResult(){
+    const r=ROCKS[sel],res=r.res;
+    setOven(res.svgId,res.n);
+    if(res.fol) renderGrains(100);
+    updateScope(res.fol, res.fol);
+    document.getElementById('result-name').textContent=`🎉 ${res.n} 완성!`;
+    document.getElementById('result-sub').textContent=`${sel}이(가) 열과 압력을 받아 ${res.n}이(가) 되었어요!`;
+    document.getElementById('result-banner').classList.add('show');
+    document.getElementById('reset-btn').classList.add('show');
+    document.getElementById('heat-btn').disabled=true;
+    document.getElementById('press-btn').disabled=true;
+    document.getElementById('gauge-hint').textContent='🏆 변성 완료!';
+    document.getElementById('gauge-hint').style.color='var(--green)';
+    if(ROCKS[sel].hasMid||ROCKS[sel].is2nd){
+      document.getElementById('dot2').className='s-dot active';
+      document.getElementById('dot1').className='s-dot done';
+    }
+    S.unlocked.add(res.n); SFX.rockComplete(); fx(`🏆 ${res.n} 도감 등록!`);
+  }
+
+  function setGauge(p,cls='both'){
+    document.getElementById('gauge-fill').style.width=p+'%';
+    document.getElementById('gauge-fill').className='gauge-fill '+cls;
+    document.getElementById('gauge-pct').textContent=Math.round(p)+'%';
+  }
+  function setOven(svgId,label){
+    document.getElementById('oven-icon').innerHTML=`<use href="#${svgId}"/>`;
+    document.getElementById('oven-lbl').textContent=label;
+  }
+
+  function reset(keepSchist=false){
+    SFX.reset();
+    sel=null; heatAmt=0; pressAmt=0; done=false; midHit=false;
+    document.querySelectorAll('.mat-btn').forEach(b=>b.classList.remove('sel'));
+    document.getElementById('heat-btn').disabled=true;
+    document.getElementById('press-btn').disabled=true;
+    document.getElementById('result-banner').classList.remove('show');
+    document.getElementById('reset-btn').classList.remove('show');
+    document.getElementById('next-stage-btn').classList.remove('show');
+    setGauge(0,'heat-only');
+    setOven('rock-사암','원래 암석을 선택하세요');
+    document.getElementById('micro-canvas').querySelectorAll('.mineral-grain,.fol-line').forEach(e=>e.remove());
+    grains=[];
+    document.getElementById('scope-visible').style.display='none';
+    document.getElementById('scope-hidden').style.display='block';
+    document.getElementById('arr-top').classList.remove('vis');
+    document.getElementById('arr-bot').classList.remove('vis');
+    document.getElementById('stage-dots').style.display='none';
+    document.getElementById('mid-mark').style.display='none';
+    document.getElementById('mid-lbl').style.display='none';
+    document.getElementById('gauge-hint').textContent='원래 암석을 선택해 실험을 시작하세요!';
+    document.getElementById('gauge-hint').style.color='var(--brown-light)';
+    if(!keepSchist) document.getElementById('schist-mat-btn').classList.add('hidden');
+  }
+
+  return {select,heat,press,nextStage,reset};
+})();
+
+// ===================== BATTLE =====================
+const Battle=(()=>{
+  // SLOT GROUP DEFINITIONS per recipe:
+  // Each group: {label, slotType, count}
+  // slotType: 'rock' | 'action' | 'feature' | 'schist'
+  const RECIPES=[
+    {t:'규암',   display:'규암',   needs:['사암','열','압력','엽리X'],
+     groups:[{lbl:'원래 암석',type:'rock',count:1},{lbl:'열과 압력',type:'action',count:2},{lbl:'특징(엽리)',type:'feature',count:1}]},
+    {t:'대리암', display:'대리암', needs:['석회암','열','압력','엽리X'],
+     groups:[{lbl:'원래 암석',type:'rock',count:1},{lbl:'열과 압력',type:'action',count:2},{lbl:'특징(엽리)',type:'feature',count:1}]},
+    {t:'편암',   display:'편암',   needs:['이암','열','압력','엽리O'],
+     groups:[{lbl:'원래 암석',type:'rock',count:1},{lbl:'열과 압력',type:'action',count:2},{lbl:'특징(엽리)',type:'feature',count:1}]},
+    {t:'편마암', display:'편마암', needs:['화강암','열','압력','엽리O'],
+     orderText:'🪨 화강암을 재료로 편마암을 만들어주세요!',
+     groups:[{lbl:'원래 암석',type:'rock',count:1},{lbl:'열과 압력',type:'action',count:2},{lbl:'특징(엽리)',type:'feature',count:1}]},
+    {t:'편마암2',display:'편마암', needs:['편암','열','압력','엽리O'],
+     twoStep:true, orderText:'🪨 편암을 재료로 편마암을 만들어주세요!',
+     groups:[{lbl:'원래 암석',type:'schist',count:1},{lbl:'열과 압력',type:'action',count:2},{lbl:'특징(엽리)',type:'feature',count:1}]},
+  ];
+
+  const CARDS={
+    rocks:[{id:'사암',n:'사암',svgId:'rock-사암'},{id:'석회암',n:'석회암',svgId:'rock-석회암'},
+           {id:'화강암',n:'화강암',svgId:'rock-화강암'},{id:'이암',n:'이암',svgId:'rock-이암'}],
+    actions:[{id:'열',n:'열',e:'🔥'},{id:'압력',n:'압력',e:'⚙️'}],
+    features:[{id:'엽리O',n:'엽리 O',e:'〰️'},{id:'엽리X',n:'엽리 X',e:'⬜'}],
+    schist:[{id:'편암',n:'편암',svgId:'rock-편암'}],
+  };
+
+  // slots is flat array mirroring all groups in order
+  let slots=[],groupDefs=[],batt=100,pscore=0,order=null;
+  let timer=null,tval=0,tmax=18,ractive=false,rounds=0;
+  let paused=false;
+  const MAXR=7;
+  let dragCard=null;
+
+  function start(){
+    SFX.battleStart();
+    ['btl-start','btl-end'].forEach(id=>document.getElementById(id).style.display='none');
+    document.getElementById('btl-game').style.display='block';
+    batt=100; pscore=0; rounds=0; paused=false;
+    updBatt(); updScore();
+    document.getElementById('brp').className='brp';
+    renderDeck();
+    nextOrder();
+  }
+  function restart(){document.getElementById('btl-end').style.display='none'; start();}
+
+  function pause(){
+    if(!ractive) return;
+    clearInterval(timer); 
+    ractive=false; paused=true;
+  }
+
+  function stop(){
+    SFX.battleStop();
+    clearInterval(timer); 
+    ractive=false; paused=false; rounds=0;
+    document.getElementById('btl-game').style.display='none';
+    document.getElementById('btl-start').style.display='block';
+  }
+
+  function renderDeck(){
+    // Rocks with SVG
+    const rr=document.getElementById('b-rocks'); rr.innerHTML='';
+    CARDS.rocks.forEach(card=>{
+      const el=mkCardEl(card,'card-rock'); rr.appendChild(el);
+    });
+    // Actions with emoji
+    const ra=document.getElementById('b-actions'); ra.innerHTML='';
+    CARDS.actions.forEach(card=>{
+      const el=mkCardElEmoji(card,'card-action'); ra.appendChild(el);
+    });
+    // Features
+    const rf=document.getElementById('b-features'); rf.innerHTML='';
+    CARDS.features.forEach(card=>{
+      const el=mkCardElEmoji(card,'card-feature'); rf.appendChild(el);
+    });
+    // Schist
+    const rs=document.getElementById('b-schist'); rs.innerHTML='';
+    CARDS.schist.forEach(card=>{
+      const el=mkCardEl(card,'card-schist'); rs.appendChild(el);
+    });
+  }
+
+  function mkCardEl(card, cls){
+    const el=document.createElement('div');
+    el.className=`g-card ${cls}`;
+    el.draggable=true;
+    el.innerHTML=`<svg width="36" height="36"><use href="#${card.svgId}"/></svg>
+      <span class="gn">${card.n}</span>`;
+    el.addEventListener('dragstart',e=>{SFX.cardDrag();dragCard=card;el.classList.add('dragging');});
+    el.addEventListener('dragend',e=>{el.classList.remove('dragging');dragCard=null;});
+    el.onclick=()=>addCardToSlot(card);
+    return el;
+  }
+  function mkCardElEmoji(card, cls){
+    const el=document.createElement('div');
+    el.className=`g-card ${cls}`;
+    el.draggable=true;
+    el.innerHTML=`<span class="ge">${card.e}</span><span class="gn">${card.n}</span>`;
+    el.addEventListener('dragstart',e=>{SFX.cardDrag();dragCard=card;el.classList.add('dragging');});
+    el.addEventListener('dragend',e=>{el.classList.remove('dragging');dragCard=null;});
+    el.onclick=()=>addCardToSlot(card);
+    return el;
+  }
+
+  function nextOrder(){
+    if(rounds>=MAXR){endBattle();return;}
+    rounds++;
+    SFX.newOrder();
+    document.getElementById('brp').className='brp';
+    order=RECIPES[Math.floor(Math.random()*RECIPES.length)];
+
+    // Show/hide schist deck section
+    document.getElementById('b-schist-section').style.display=order.twoStep?'block':'none';
+
+    // Build slot groups
+    groupDefs=order.groups;
+    slots=new Array(order.needs.length).fill(null);
+    renderSlotGroups();
+
+    const label=order.orderText||`🪨 ${order.display} 를 만들어주세요!`;
+    document.getElementById('order-rock').textContent=label;
+    ractive=true; paused=false;
+    tmax=Math.max(10,18-Math.floor((100-batt)/22)*2);
+    
+    startTimer();
+  }
+
+  function renderSlotGroups(){
+    const container=document.getElementById('bslot-groups');
+    container.innerHTML='';
+    let slotIdx=0;
+    groupDefs.forEach(grp=>{
+      const groupEl=document.createElement('div');
+      groupEl.className='slot-group';
+      const lblEl=document.createElement('div');
+      lblEl.className='slot-group-lbl';
+      lblEl.textContent=grp.lbl;
+      groupEl.appendChild(lblEl);
+      const rowEl=document.createElement('div');
+      rowEl.className='slot-group-row';
+      for(let k=0;k<grp.count;k++){
+        const idx=slotIdx;
+        const slotEl=document.createElement('div');
+        slotEl.className='b-slot'+(slots[idx]?' fil':'');
+        slotEl.id=`bsl-${idx}`;
+        slotEl.dataset.idx=idx;
+        slotEl.dataset.type=grp.type;
+        renderSlotContent(slotEl, slots[idx]);
+        // drag+drop
+        slotEl.addEventListener('dragover',e=>{e.preventDefault();slotEl.classList.add('drag-over');});
+        slotEl.addEventListener('dragleave',e=>slotEl.classList.remove('drag-over'));
+        slotEl.addEventListener('drop',e=>{
+          e.preventDefault(); slotEl.classList.remove('drag-over');
+          if(dragCard) placeCard(dragCard, idx);
+        });
+        slotEl.onclick=()=>{ if(slots[idx]) removeSlot(idx); };
+        rowEl.appendChild(slotEl);
+        slotIdx++;
+      }
+      groupEl.appendChild(rowEl);
+      container.appendChild(groupEl);
+    });
+  }
+
+  function renderSlotContent(el, card){
+    el.innerHTML='';
+    if(card){
+      el.classList.add('fil');
+      const inner=document.createElement('div');
+      inner.style.cssText='display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;';
+      if(card.svgId){
+        inner.innerHTML=`<svg width="34" height="34"><use href="#${card.svgId}"/></svg>
+          <span class="bsn">${card.n}</span>`;
+      } else {
+        inner.innerHTML=`<span class="bse">${card.e}</span><span class="bsn">${card.n}</span>`;
+      }
+      const rm=document.createElement('span');
+      rm.className='bsrm'; rm.textContent='✕';
+      rm.onclick=(e)=>{e.stopPropagation();removeSlot(parseInt(el.dataset.idx));};
+      el.appendChild(inner); el.appendChild(rm);
+    } else {
+      el.classList.remove('fil');
+      el.innerHTML=`<span style="font-size:.58rem;color:rgba(196,181,232,.3);font-family:var(--font-main);">슬롯</span>`;
+    }
+  }
+
+  function addCardToSlot(card){
+    const i=slots.indexOf(null);
+    if(i===-1){fx('⚠️ 슬롯이 꽉 찼어요!');SFX.wrongCombo();return;}
+    SFX.cardClick();
+    placeCard(card, i);
+  }
+
+  function placeCard(card, idx){
+    SFX.cardDrop();
+    slots[idx]=card;
+    const el=document.getElementById(`bsl-${idx}`);
+    if(el) renderSlotContent(el, card);
+    document.getElementById('brp').className='brp';
+  }
+
+  function removeSlot(i){
+    SFX.slotRemove();
+    slots[i]=null;
+    const el=document.getElementById(`bsl-${i}`);
+    if(el) renderSlotContent(el, null);
+  }
+
+  function clrSlots(){
+    SFX.reset();
+    slots=new Array(order?order.needs.length:4).fill(null);
+    renderSlotGroups();
+  }
+
+  let lastTickSec = -1;
+  function startTimer(){
+    clearInterval(timer);
+    tval=tmax; updTimer(tval); lastTickSec=-1;
+    timer=setInterval(()=>{
+      tval=Math.round((tval-0.1)*10)/10;
+      updTimer(tval);
+      // Tick sounds: every second, urgent when <=5s
+      const sec=Math.ceil(tval);
+      if(sec !== lastTickSec && tval > 0){
+        lastTickSec=sec;
+        if(tval<=5) SFX.timerUrgent();
+        else if(tval<=10) SFX.timerTick();
+      }
+      if(tval<=0){clearInterval(timer);if(ractive)robotWin();}
+    },100);
+  }
+
+  function updTimer(v){
+    const pct=Math.max(0,(v/tmax)*100);
+    document.getElementById('timer-fill').style.width=pct+'%';
+    document.getElementById('timer-lbl').textContent=Math.ceil(Math.max(0,v))+'s';
+    const f=document.getElementById('timer-fill');
+    f.style.background=pct<30?'linear-gradient(90deg,#d64045,#ff7070)':
+      pct<60?'linear-gradient(90deg,#e07b39,#f4a261)':'linear-gradient(90deg,var(--green),#7ecc70)';
+  }
+
+  function robotWin(){
+    if(!ractive) return;
+    ractive=false; clearInterval(timer);
+    SFX.lose();
+    showBRP('lose','🤖 로봇이 먼저 완성!','다음엔 더 빠르게 조합하세요!');
+    fx('🤖 로봇 승!');
+    setTimeout(()=>{if(!paused)nextOrder();},2200);
+  }
+
+  function combine(){
+    if(!ractive){fx('⚠️ 새 주문을 기다리세요!');return;}
+    const filled=slots.filter(Boolean);
+    if(filled.length<order.needs.length){fx('⚠️ 슬롯을 모두 채워주세요!');return;}
+    SFX.combine();
+    const ids=filled.map(c=>c.id).sort();
+    const needed=[...order.needs].sort();
+    if(JSON.stringify(ids)===JSON.stringify(needed)){
+      ractive=false; clearInterval(timer); 
+      const dmg=Math.round(10+(tval/tmax)*25);
+      batt=Math.max(0,batt-dmg); pscore+=dmg;
+      updBatt(); updScore();
+      S.unlocked.add(order.display);
+      const rf=document.getElementById('robot-face');
+      rf.classList.remove('hit'); void rf.offsetWidth; rf.classList.add('hit');
+      if(batt<=0) rf.classList.add('dead');
+      SFX.robotHit();
+      showBRP('win',`⚡ 콤보! ${order.display} 완성!`,`로봇 배터리 -${dmg}% 💥 남은: ${batt}%`);
+      fx(`⚡ -${dmg}%!`);
+      if(batt<=0) setTimeout(()=>endBattle(true),1600);
+      else setTimeout(()=>{if(!paused)nextOrder();},2200);
+    } else {
+      SFX.wrongCombo();
+      showBRP('info','❌ 레시피가 틀렸어요!','올바른 카드 조합을 다시 확인하세요!');
+    }
+  }
+
+  function updBatt(){
+    document.getElementById('batt-fill').style.width=batt+'%';
+    document.getElementById('batt-lbl').textContent=`배터리 ${batt}%`;
+  }
+  function updScore(){document.getElementById('p-score').textContent=pscore;}
+  function showBRP(cls,t,s){
+    document.getElementById('brp').className=`brp ${cls}`;
+    document.getElementById('brp-t').textContent=t;
+    document.getElementById('brp-s').textContent=s;
+  }
+
+  function endBattle(win=false){
+    clearInterval(timer);  ractive=false;
+    if(win) SFX.win(); else SFX.lose();
+    setTimeout(()=>{
+      document.getElementById('btl-game').style.display='none';
+      document.getElementById('btl-end').style.display='block';
+      if(win){
+        document.getElementById('btl-end-e').textContent='🏆';
+        document.getElementById('btl-end-t').textContent='승리! 로봇을 이겼어요!';
+        document.getElementById('btl-end-s').textContent=`총 ${pscore}점으로 로봇 배터리 완전 소진! 대단해요! 🎉`;
+      } else {
+        document.getElementById('btl-end-e').textContent='🤖';
+        document.getElementById('btl-end-t').textContent='아쉬워요! 다시 도전!';
+        document.getElementById('btl-end-s').textContent=`총 ${pscore}점 획득. 로봇 배터리 ${batt}% 남음`;
+      }
+    }, win?1700:100);
+  }
+
+  return {start,restart,pause,stop,addCardToSlot,placeCard,removeSlot,clrSlots,combine};
+})();
+
+// ===================== GUIDE =====================
+const Guide=(()=>{
+  const ROCKS=[
+    {n:'규암',  svgId:'rock-규암',  o:'사암',       c:'열 + 압력',    f:'없음',  d:'매우 단단하고 표면이 매끄러움'},
+    {n:'대리암',svgId:'rock-대리암',o:'석회암',     c:'열 + 압력',    f:'없음',  d:'흰색 대리석, 건물 재료로 많이 쓰임'},
+    {n:'편암',  svgId:'rock-편암',  o:'이암',       c:'중간 열+압력', f:'뚜렷함',d:'반짝이는 광물이 층층이 배열됨'},
+    {n:'편마암',svgId:'rock-편마암',o:'화강암/이암',c:'높은 열+압력', f:'뚜렷함',d:'밝고 어두운 줄무늬가 교대로 나타남'},
+  ];
+  function render(){
+    const g=document.getElementById('rock-grid'); g.innerHTML='';
+    ROCKS.forEach(r=>{
+      const u=S.unlocked.has(r.n);
+      const c=document.createElement('div');
+      c.className='rock-card'+(u?'':' locked');
+      c.innerHTML=`<svg class="rc-e" viewBox="0 0 52 52"><use href="#${r.svgId}"/></svg>
+        <div class="rc-n">${r.n}</div>
+        <div class="rc-s">${u?'✅ 획득완료!':'🔒 미발견'}</div>
+        ${!u?'<div class="lock-ov">🔒</div>':''}`;
+      if(u) c.onclick=()=>{
+        SFX.modalOpen();
+        document.getElementById('m-icon-use').setAttribute('href','#'+r.svgId);
+        document.getElementById('m-title').textContent=r.n;
+        document.getElementById('m-origin').textContent=r.o;
+        document.getElementById('m-cond').textContent=r.c;
+        document.getElementById('m-fol').textContent=r.f==='없음'?'❌ 없음':'✅ '+r.f;
+        document.getElementById('m-desc').textContent=r.d;
+        document.getElementById('rock-modal').classList.add('open');
+      };
+      g.appendChild(c);
+    });
+  }
+  return {render};
+})();
+
+// ===================== QUIZ =====================
+const Quiz=(()=>{
+  const QS=[
+    {q:'변성암은 어떻게 만들어질까요?',
+     h:'💡 밀가루 반죽이 오븐에서 구워지면 빵이 되듯이...',
+     o:['화산이 폭발할 때 나오는 용암이 굳어서 만들어진다',
+        '지하 깊은 곳에서 높은 열과 압력을 받아 성질이 변해 만들어진다',
+        '강이나 바다에 쌓인 퇴적물이 굳어서 만들어진다',
+        '여러 광물이 공기 중에서 천천히 식어 만들어진다'],
+     a:1,p:'정확해! 변성암은 지하 깊은 곳에서 열과 압력이라는 지구의 오븐에 구워진 암석이야! 🔥',
+     w:'아쉽! 변성암은 지하 깊은 곳에서 높은 열과 압력을 받아 원래 암석의 성질이 변해서 만들어진단다!'},
+    {q:'엽리는 어느 방향으로 만들어질까요?',
+     h:'💡 찰흙에 초코칩을 넣고 위에서 꾹 누르면 어느 방향으로 납작해질까요?',
+     o:['압력이 가해지는 방향(위아래)으로 만들어진다',
+        '압력이 가해지는 수직 방향(가로)으로 만들어진다',
+        '압력과 상관없이 무작위로 만들어진다',
+        '열이 가해지는 방향으로만 만들어진다'],
+     a:1,p:'완벽해! 압력이 위에서 아래로 가해지면, 광물은 가로 방향으로 납작해지며 엽리가 생기지! 〰️',
+     w:'다시 생각해봐! 꾹 누르면 납작해지는 방향은 누르는 방향의 수직(가로)이야!'},
+    {q:'이암이 열과 압력을 받을 때 변성암으로 변하는 올바른 순서는?',
+     h:'💡 이암은 2단계로 진화하는 특별한 암석이에요!',
+     o:['이암 → 편마암 → 편암','이암 → 규암 → 대리암','이암 → 편암 → 편마암','이암 → 대리암 → 편암'],
+     a:2,p:'훌륭해! 이암은 중간 열·압력에서 편암, 더 강하면 편마암이 된단다!',
+     w:'아쉬워! 이암 → 편암 → 편마암! 오븐 실험실에서 2단 진화를 다시 확인해봐!'},
+    {q:'다음 중 엽리가 나타나는 변성암끼리 짝지어진 것은?',
+     h:'💡 압력을 받아야 엽리(줄무늬)가 생겨요!',
+     o:['규암, 대리암','편암, 편마암','규암, 편암','대리암, 편마암'],
+     a:1,p:'맞아! 편암과 편마암은 강한 압력을 받아 뚜렷한 엽리가 나타나는 변성암이야!',
+     w:'아쉽! 규암·대리암은 엽리 없음. 편암·편마암이 엽리 있는 변성암이야!'},
+    {q:'사암이 열과 압력을 받으면 어떤 변성암이 될까요?',
+     h:'💡 오븐 실험실에서 직접 실험해봤나요?',
+     o:['대리암','편마암','규암','편암'],
+     a:2,p:'정확해! 사암은 열과 압력을 받으면 매우 단단한 규암이 된단다!',
+     w:'다시 해보자! 사암 → 규암! 오븐 실험실에서 다시 확인해봐!'},
+    {q:'변성암을 만드는 데 꼭 필요한 두 가지 조건은?',
+     h:'💡 지구 오븐의 두 가지 비밀 재료!',
+     o:['물과 바람','열과 압력','냉각과 시간','화산과 지진'],
+     a:1,p:'완벽해! 열과 압력이 바로 변성암을 만드는 지구 오븐의 핵심이야! 🔥⚙️',
+     w:'아쉬워! 변성암은 지하 깊은 곳의 높은 열과 압력 때문에 만들어진단다!'},
+    {q:'석회암이 변성되어 만들어지는 암석은?',
+     h:'💡 흰색 대리석으로 많이 쓰이는 아름다운 암석이에요!',
+     o:['규암','편암','대리암','편마암'],
+     a:2,p:'맞아! 석회암이 열과 압력을 받으면 아름다운 대리암이 된단다!',
+     w:'다시 생각해봐! 석회암 → 대리암! 유명한 흰색 대리석이 바로 이거야!'},
+    {q:'변성암이 만들어지는 과정에서 일어나는 변화로 올바른 것은?',
+     h:'💡 지하 깊은 곳에서는 어떤 일이 일어날까요?',
+     o:['암석이 녹아서 마그마가 된다','암석이 쪼개져 작은 알갱이가 된다',
+        '광물이 더 커지거나 새로운 광물이 만들어진다','암석의 색이 무조건 하얗게 변한다'],
+     a:2,p:'훌륭해! 변성 과정에서 광물이 더 커지거나 새로운 광물이 생성되며 암석 성질이 변해!',
+     w:'아쉬워! 변성암 형성 시 광물이 더 커지거나 새로운 광물이 만들어져. 녹는 건 화성암!'},
+  ];
+  let cur=0,score=0,ans=false,inited=false;
+  const M={
+    def:{e:'🦔',m:'안녕! 나는 지구 오븐의 제빵장 모울이야. 변성암에 대해 얼마나 알고 있는지 함께 알아보자!'},
+    ok:{e:'🦔✨',m:'훌륭해! 제빵장 모울이 인정하는 정답이야! 🎉'},
+    ng:{e:'🦔😅',m:'아쉽지만 괜찮아! 틀려도 배우는 거야. 다음엔 꼭 맞혀보자!'},
+    fp:{e:'🦔🏆',m:'완벽해! 8개 모두 맞혔어! 너는 진정한 변성암 마스터야! 자격증을 받으러 가자! 🏅'},
+    fg:{e:'🦔😊',m:'잘했어! 변성암에 대해 많이 알고 있구나! 자격증을 발급받을 수 있어!'},
+    fk:{e:'🦔💪',m:'괜찮아! 오븐 실험실과 도감을 다시 살펴보고 도전해봐. 퀴즈 완료로 자격증도 받을 수 있어!'},
+  };
+  function init(){
+    if(inited) return; inited=true; cur=0; score=0; ans=false;
+    document.getElementById('quiz-game').style.display='block';
+    document.getElementById('quiz-result').classList.remove('show');
+    renderQ();
+  }
+  function renderQ(){
+    if(cur>=QS.length){finish();return;}
+    ans=false;
+    const q=QS[cur];
+    document.getElementById('q-num').textContent=`Q${cur+1}`;
+    document.getElementById('q-text').textContent=q.q;
+    document.getElementById('q-hint').textContent=q.h;
+    document.getElementById('quiz-counter').textContent=`문제 ${cur+1} / ${QS.length}`;
+    document.getElementById('quiz-prog').style.width=(cur/QS.length*100)+'%';
+    const opts=document.getElementById('q-opts'); opts.innerHTML='';
+    ['①','②','③','④'].forEach((lbl,i)=>{
+      const b=document.createElement('button');
+      b.className='quiz-opt';
+      b.innerHTML=`<span class="opt-mk">${lbl}</span>${q.o[i]}`;
+      b.onclick=()=>answer(i,q);
+      opts.appendChild(b);
+    });
+    document.getElementById('q-fb').className='quiz-fb';
+    document.getElementById('q-next').classList.remove('show');
+    setMole('def');
+  }
+  function answer(i,q){
+    if(ans) return; ans=true;
+    const ok=i===q.a; if(ok) score++;
+    document.querySelectorAll('.quiz-opt').forEach((b,j)=>{
+      b.disabled=true;
+      if(j===q.a) b.classList.add('correct');
+      else if(j===i&&!ok) b.classList.add('wrong');
+    });
+    const fb=document.getElementById('q-fb');
+    if(ok){
+      SFX.correct();
+      fb.className='quiz-fb show-fb cfb';fb.innerHTML=`<strong>🎉 정답!</strong> ${q.p}`;setMole('ok');
+    } else {
+      SFX.wrong();
+      fb.className='quiz-fb show-fb wfb';fb.innerHTML=`<strong>😅 오답!</strong> ${q.w}`;setMole('ng');
+    }
+    document.getElementById('q-next').classList.add('show');
+  }
+  function next(){SFX.quizNext();cur++;renderQ();}
+  function finish(){
+    document.getElementById('quiz-game').style.display='none';
+    document.getElementById('quiz-result').classList.add('show');
+    SFX.quizDone();
+    S.quizDone=true;
+    ['규암','대리암','편암','편마암'].forEach(r=>S.unlocked.add(r));
+    const pct=(score/QS.length)*100;
+    document.getElementById('qr-bar-fill').style.width=pct+'%';
+    let st,tr,ti;
+    if(pct===100){st='fp';tr='🏆';ti='완벽 마스터!';}
+    else if(pct>=75){st='fg';tr='🥈';ti='우수 탐험가!';}
+    else{st='fk';tr='🌱';ti='완주 성공!';}
+    document.getElementById('qr-trophy').textContent=tr;
+    document.getElementById('qr-title').textContent=ti;
+    document.getElementById('qr-score').textContent=`${QS.length}문제 중 ${score}개 정답! (${Math.round(pct)}%)`;
+    document.getElementById('qr-mole-msg').textContent=M[st].m;
+    setMole(st);
+    document.getElementById('go-cert-btn').style.display='inline-block';
+  }
+  function restart(){
+    SFX.btnClick();
+    inited=false;
+    document.getElementById('quiz-result').classList.remove('show');
+    document.getElementById('quiz-game').style.display='block';
+    document.getElementById('go-cert-btn').style.display='none';
+    init();
+  }
+  function setMole(k){
+    document.getElementById('mole-face').textContent=M[k].e;
+    document.getElementById('mole-speech').textContent=M[k].m;
+  }
+  return {init,next,restart};
+})();
+
+// ===================== CERTIFICATE =====================
+const Cert=(()=>{
+  function init(){
+    if(S.quizDone){
+      const wasLocked = document.getElementById('cert-editor').style.display==='none';
+      document.getElementById('cert-locked').style.display='none';
+      document.getElementById('cert-editor').style.display='block';
+      if(wasLocked) SFX.certUnlock();
+      const d=new Date();
+      document.getElementById('cert-date-d').textContent=`${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`;
+    } else {
+      document.getElementById('cert-locked').style.display='block';
+      document.getElementById('cert-editor').style.display='none';
+    }
+  }
+  function update(){
+    document.getElementById('cert-name-d').textContent=document.getElementById('c-name').value||'이름을 입력하세요';
+    document.getElementById('cert-msg-d').textContent=document.getElementById('c-msg').value||'변성암 마스터!';
+    document.getElementById('cert-issuer-d').textContent=document.getElementById('c-issuer').value||'조선생 과학교실';
+  }
+  function setColor(c,el){
+    SFX.btnClick();
+    document.querySelectorAll('#clr-pick .clr-dot').forEach(e=>e.classList.remove('sel'));
+    el.classList.add('sel');
+    document.getElementById('cert-seal').style.background=`linear-gradient(135deg,${c},${c}99)`;
+    document.getElementById('cert-deco').style.color=c;
+  }
+  function setSeal(s,el){
+    SFX.btnClick();
+    document.querySelectorAll('#seal-pick .ep-opt').forEach(e=>e.classList.remove('sel'));
+    el.classList.add('sel');
+    document.getElementById('cert-seal').textContent=s;
+  }
+  function print(){
+    SFX.print();
+    const paper=document.getElementById('cert-paper');
+    const win=window.open('','_blank');
+    // include SVG defs for rock icons
+    const svgDefs=document.querySelector('svg[style="display:none"]').outerHTML;
+    win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8">
+      <title>변성암 베이커리 자격증</title>
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap');
+        body{margin:0;padding:24px;background:#f5f0e8;display:flex;justify-content:center;font-family:'Nanum Gothic',sans-serif;}
+        @media print{body{padding:0;background:#fff;}}
+        :root{--brown-dark:#5c3317;--brown-mid:#8b5e3c;--brown-light:#c49a6c;--orange:#e07b39;--orange-pale:#fde8d4;--cream:#fff8f0;--font-main:'Jua',sans-serif;}
+      </style></head><body>
+      ${svgDefs}
+      ${paper.outerHTML}
+      <script>window.onload=()=>{setTimeout(()=>window.print(),600);}<\/script>
+      </body></html>`);
+    win.document.close();
+  }
+  return {init,update,setColor,setSeal,print};
+})();
+
+// ===================== SFX =====================
+const SFX = (() => {
+  let ctx = null;
+  function getCtx() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  // Core oscillator tone
+  function tone(freq, type, dur, vol=0.18, delay=0) {
+    try {
+      const c = getCtx();
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.connect(gain); gain.connect(c.destination);
+      osc.type = type; osc.frequency.value = freq;
+      const t = c.currentTime + delay;
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.start(t); osc.stop(t + dur + 0.05);
+    } catch(e){}
+  }
+
+  // Noise burst
+  function noise(dur, vol=0.08, delay=0) {
+    try {
+      const c = getCtx();
+      const buf = c.createBuffer(1, c.sampleRate * dur, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+      const src = c.createBufferSource();
+      const gain = c.createGain();
+      const filter = c.createBiquadFilter();
+      filter.type = 'bandpass'; filter.frequency.value = 800;
+      src.buffer = buf;
+      src.connect(filter); filter.connect(gain); gain.connect(c.destination);
+      const t = c.currentTime + delay;
+      gain.gain.setValueAtTime(vol, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.start(t); src.stop(t + dur + 0.02);
+    } catch(e){}
+  }
+
+  const sounds = {
+    // UI
+    tabClick:   ()=>{ tone(440,  'sine',   0.08, 0.08); tone(660,'sine',0.06,0.05,0.04); },
+    btnClick:   ()=>{ tone(380,  'sine',   0.07, 0.1);  },
+    hover:      ()=>{ tone(600,  'sine',   0.04, 0.04); },
+
+    // Lab
+    selectRock: ()=>{ tone(300,'square',0.12,0.12); tone(400,'sine',0.1,0.1,0.08); tone(500,'sine',0.08,0.08,0.16); },
+    heatApply:  ()=>{ // crackling fire
+      noise(0.15, 0.12); noise(0.1, 0.08, 0.06); noise(0.12, 0.1, 0.13);
+      tone(180,'sawtooth',0.2,0.08); tone(220,'sawtooth',0.15,0.06,0.05);
+    },
+    pressApply: ()=>{ // deep thud
+      tone(80, 'sine',0.25,0.25); tone(60,'sine',0.2,0.2,0.05);
+      noise(0.08,0.15); tone(120,'square',0.1,0.1,0.02);
+    },
+    midComplete: ()=>{ // schist complete jingle
+      tone(523,'sine',0.18,0.18); tone(659,'sine',0.16,0.16,0.1);
+      tone(784,'sine',0.2,0.2,0.2); tone(1047,'sine',0.15,0.15,0.35);
+    },
+    rockComplete:()=>{ // triumphant ding
+      tone(523,'sine',0.2,0.2); tone(659,'sine',0.2,0.2,0.1);
+      tone(784,'sine',0.2,0.2,0.2); tone(1047,'sine',0.22,0.22,0.3);
+      tone(1318,'sine',0.18,0.18,0.45); noise(0.08,0.08,0.3);
+    },
+    reset:      ()=>{ tone(300,'sine',0.08,0.1); tone(200,'sine',0.06,0.08,0.1); },
+    gaugeUp:    ()=>{ tone(550+Math.random()*100,'sine',0.06,0.06); },
+
+    // Battle
+    battleStart:()=>{ // fanfare
+      tone(440,'square',0.12,0.15); tone(554,'square',0.12,0.15,0.1);
+      tone(659,'square',0.12,0.15,0.2); tone(880,'square',0.18,0.18,0.3);
+      noise(0.05,0.1,0.3);
+    },
+    cardDrag:   ()=>{ tone(600,'sine',0.05,0.06); },
+    cardDrop:   ()=>{ tone(400,'sine',0.1,0.1); tone(500,'sine',0.08,0.08,0.06); },
+    cardClick:  ()=>{ tone(480,'sine',0.08,0.08); tone(640,'sine',0.06,0.06,0.06); },
+    slotRemove: ()=>{ tone(300,'sine',0.06,0.07); },
+    combine:    ()=>{ // magic sparkle
+      tone(800,'sine',0.12,0.12); tone(1000,'sine',0.12,0.12,0.07);
+      tone(1200,'sine',0.1,0.1,0.14); tone(1600,'sine',0.08,0.08,0.22);
+    },
+    win:        ()=>{ // victory
+      tone(523,'square',0.15,0.18); tone(659,'square',0.15,0.18,0.1);
+      tone(784,'square',0.15,0.18,0.2); tone(1047,'square',0.2,0.2,0.3);
+      noise(0.1,0.1,0.28); tone(1318,'sine',0.15,0.15,0.45);
+    },
+    lose:       ()=>{ // sad trombone-ish
+      tone(392,'sawtooth',0.15,0.15); tone(370,'sawtooth',0.15,0.15,0.15);
+      tone(349,'sawtooth',0.18,0.18,0.3); tone(294,'sawtooth',0.2,0.2,0.5);
+    },
+    robotHit:   ()=>{ // electric zap
+      tone(200,'sawtooth',0.12,0.15); tone(100,'sawtooth',0.15,0.15,0.05);
+      noise(0.1,0.12); tone(150,'square',0.1,0.1,0.08);
+    },
+    wrongCombo: ()=>{ tone(200,'square',0.12,0.15); tone(180,'square',0.15,0.15,0.12); },
+    timerTick:  ()=>{ tone(800,'sine',0.04,0.04); },
+    timerUrgent:()=>{ tone(1000,'sine',0.08,0.06); tone(1200,'sine',0.06,0.06,0.06); },
+    battleStop: ()=>{ tone(300,'sine',0.1,0.1); tone(250,'sine',0.08,0.08,0.1); tone(200,'sine',0.08,0.08,0.2); },
+    newOrder:   ()=>{ tone(500,'sine',0.1,0.1); tone(700,'sine',0.1,0.1,0.08); },
+
+    // Guide
+    unlockRock: ()=>{ tone(660,'sine',0.15,0.15); tone(880,'sine',0.15,0.15,0.1); tone(1100,'sine',0.12,0.12,0.2); },
+    modalOpen:  ()=>{ tone(600,'sine',0.08,0.08); tone(750,'sine',0.06,0.06,0.07); },
+    modalClose: ()=>{ tone(400,'sine',0.06,0.06); },
+
+    // Quiz
+    quizNext:   ()=>{ tone(440,'sine',0.08,0.08); tone(550,'sine',0.07,0.07,0.07); },
+    correct:    ()=>{ tone(523,'sine',0.18,0.18); tone(659,'sine',0.18,0.18,0.1); tone(784,'sine',0.2,0.2,0.2); noise(0.06,0.07,0.15); },
+    wrong:      ()=>{ tone(250,'sawtooth',0.15,0.15); tone(220,'sawtooth',0.12,0.12,0.15); },
+    quizDone:   ()=>{ // full complete fanfare
+      [523,659,784,1047,1318].forEach((f,i)=>tone(f,'sine',0.2,0.18,i*0.12));
+      noise(0.1,0.08,0.4);
+    },
+
+    // Certificate
+    certUnlock: ()=>{ tone(523,'sine',0.15,0.15); tone(784,'sine',0.15,0.15,0.12); tone(1047,'sine',0.18,0.18,0.24); noise(0.08,0.08,0.22); },
+    print:      ()=>{ tone(400,'square',0.1,0.1); tone(500,'square',0.1,0.1,0.08); tone(600,'square',0.08,0.08,0.16); },
+  };
+
+  return sounds;
+})();
+
+// ===================== INIT =====================
+Guide.render();
+</script>
+</body>
+</html>
